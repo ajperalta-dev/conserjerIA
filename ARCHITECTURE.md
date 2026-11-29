@@ -24,3 +24,13 @@ El aislamiento se aplica en PostgreSQL con membresías y permisos consultados en
 Las interfaces de datos usan src/types/database.ts generado desde PostgreSQL. Las operaciones sensibles exigen AAL2 en RLS. El contrato de unidades se documenta en DATABASE.md para la etapa 3. Las funciones privilegiadas se limitan a auditoría por trigger y aceptación atómica de invitación con email confirmado, rol predeterminado y validación actual del emisor. Su alcance y permisos están documentados en DATABASE.md.
 
 La clave secreta solo se utiliza tras crear una invitación autorizada mediante RLS, para enviar la invitación de Auth. Las escrituras de negocio usan el cliente del usuario. El rol de plataforma se provisiona mediante SQL operativo y nunca mediante formularios de residentes.
+
+## Dashboard, portal y Libro Digital
+
+src/modules/book contiene el tablero por rol, la validación de archivos y las acciones del expediente. La ruta /dashboard resuelve ADMIN y residentes en servidor. Los datos reales disponibles son inmuebles, unidades, ocupación, actividad y vencimientos documentales. Los módulos financieros exponen estados pendientes.
+
+Los documentos se separan de sus versiones inmutables. book_permissions asigna cuentas del mismo consorcio y complementa la autorización por unidad. Storage usa building-book privado. La descarga pasa por un endpoint servidor que consulta RLS, registra el acceso y solicita una URL firmada de 60 segundos. Una revocación impide emitir nuevas URLs. Una URL ya emitida conserva su vigencia hasta vencer.
+
+Los marcadores pertenecen a una versión y página. Las coordenadas normalizadas corresponden al documento sin la rotación de pantalla. Se vinculan a una unidad o ficha de activo del consorcio. La rotación visual transforma su posición sin modificar las coordenadas almacenadas.
+
+DOCX se previsualiza como texto y XLSX como una muestra de la primera hoja. PDF.js renderiza PDF dentro del navegador con un worker incluido en el build. Los datos del expediente se interpretan como texto, con validación de firma y estructura del archivo y límites de tamaño y descompresión.

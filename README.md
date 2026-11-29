@@ -38,3 +38,17 @@ En el panel privado, Consorcios permite administrar edificios, bloques y pisos. 
 Para importar, abrí Unidades o Residentes y elegí Importar. El archivo puede ser CSV, XLS o XLSX. Usá encabezados en la primera fila, asigná cada columna a un campo y corregí las filas marcadas antes de confirmar. Cada lote de unidades se asigna a un piso. El máximo es de 500 filas. Se conservan como texto los identificadores con ceros iniciales cuando la planilla los guarda o muestra así.
 
 El seed de referencia está en supabase/seeds/pellegrini.sql. Las pruebas de navegador autenticadas se habilitan con .env.pellegrini-demo.local y las variables PELLEGRINI_ADMIN_EMAIL, PELLEGRINI_ADMIN_PASSWORD y sus equivalentes OWNER y TENANT. Guardá esas credenciales fuera de Git.
+
+## Dashboard y Libro Digital del Edificio
+
+Al entrar al panel, propietarios e inquilinos reciben el portal móvil con su unidad y documentos compartidos. Administración recibe el tablero con filtros de consorcio, período, categoría documental y tipo de actividad. El contacto de administración se carga en la ficha del consorcio.
+
+Documentación abre /dashboard/libro. Creá la ficha documental y cargá el original o una nueva versión por selección o arrastre. Los formatos admitidos son PDF, PNG, JPG, DOCX y XLSX, hasta 10 MB. Las versiones anteriores se conservan. Podés asignar carpeta, categoría, etiquetas, vencimiento, unidad y proveedor o activo de referencia.
+
+Para compartir un documento, otorgá acceso explícito a una cuenta residente. Si tiene una unidad asociada, esa cuenta debe conservar acceso vigente a la unidad. Los administradores necesitan MFA para modificar documentos y permisos.
+
+Los planos arquitectónicos y de mensura ofrecen zoom, rotación, desplazamiento, páginas y marcadores. Elegí Agregar marcador y ubicá el punto sobre el original. La planta se identifica con una etiqueta del marcador. Los marcadores se conservan por versión y se cargan manualmente desde información comprobada.
+
+Pellegrini 802 tiene preparadas las fichas privadas Plano original de mensura y Presupuesto de referencia. Los archivos originales todavía deben suministrarse mediante el gestor. Las claves y documentos privados se mantienen fuera de Git.
+
+Para evitar la caché bloqueada de Vitest en Windows podés ejecutar npm test -- --no-fsModuleCache. Playwright permite PLAYWRIGHT_CHANNEL y PLAYWRIGHT_PORT para elegir navegador y puerto.

@@ -83,3 +83,28 @@ Durante las pruebas se corrigió un formateador compartido que se exportaba desd
 El envío de invitaciones a cuentas nuevas requiere configurar la clave de servidor y el correo de Supabase. El flujo de código y vinculación con una cuenta confirmada está implementado.
 
 Cierre de la etapa: lint, TypeScript, build de producción, 7 pruebas Vitest, 33 comprobaciones PostgreSQL y 6 recorridos Playwright aprobados. Los recorridos autenticados verifican la importación de CSV y Excel, la detección de duplicados y la visibilidad por cuenta residente. Las migraciones alojadas también permiten vincular una ficha a un miembro existente y evitan que el CUIT revele registros de otro tenant por un error de unicidad.
+
+## Dashboard, portal y Libro Digital · 29 de noviembre de 2026
+
+Implementación solicitada como ampliación de la etapa 3. Se conservó la arquitectura modular y el acceso autenticado por consorcio.
+
+### Implementado
+
+- Dashboard con 14 indicadores. Consorcios, unidades, ocupación y vencimientos documentales consultan Supabase. Expensas, cobranzas, caja, deuda, reserva, servicios e incidencias muestran estado pendiente. Las seis visualizaciones financieras tienen estados vacíos desplegables. La actividad reciente consulta historial de propiedades y eventos documentales.
+- Portal por rol con unidad, documentación autorizada y contacto de administración. Expensas, pago, historial de pagos, avisos, incidencias y reservas se identifican como pendientes de sus módulos.
+- Libro Digital con 17 categorías, carpetas, etiquetas, búsqueda, tarjetas/lista, vencimientos y asociaciones con consorcio, unidad, ficha de proveedor y ficha de activo.
+- Carga por arrastre o selección, firmas de archivo, hasta 10 MB, estructura Office validada y límite de descompresión. Versiones inmutables, permisos por cuenta y auditoría de cambios y accesos.
+- Visor PDF e imagen con páginas, zoom, desplazamiento, rotación, pantalla completa, etiquetas de planta y marcadores con coordenadas normalizadas. DOCX presenta texto y XLSX una muestra de la primera hoja.
+- Migraciones building_book y portal_contact aplicadas en Supabase. Tipos oficiales regenerados. Las fichas piloto de mensura y presupuesto quedaron sin archivos hasta recibir los originales.
+
+### Verificaciones
+
+Typecheck, lint y build completados. Pasaron nueve pruebas unitarias y 44 comprobaciones PostgreSQL. La base alojada confirmó aislamiento del documento, permiso explícito, versión inmutable y auditoría de lectura. Se retiraron los registros de prueba temporales de la base.
+
+### Limitación de verificación
+
+Playwright se ejecutó, pero los recorridos autenticados no pudieron completarse. Edge cerró al iniciar dentro del sandbox. Chrome inició, pero el servidor local tiene bloqueada la salida hacia Supabase. Una llamada directa de login confirmó fetch failed. La revisión automática de escalación rechazó la inspección de procesos por límite de uso de la cuenta, sin determinación de inseguridad. El responsive y la interacción del visor quedan pendientes de comprobación en navegador con conectividad al proyecto.
+
+El PDF usado para la prueba del visor se genera como fixture técnico y se intercepta en la prueba. BOOK_VIEWER_FIXTURE=1 requiere preparar los registros de prueba indicados en el test en un entorno descartable. La prueba está deshabilitada por defecto. Los originales del inmueble siguen pendientes de carga.
+
+La alerta de Auth sobre detección de contraseñas filtradas continúa en el proyecto. Las URLs de lectura duran 60 segundos. Las referencias documentales de proveedores y activos se integrarán con los módulos correspondientes cuando se implementen.

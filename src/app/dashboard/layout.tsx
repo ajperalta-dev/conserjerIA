@@ -1,3 +1,4 @@
+import "@/modules/book/book.css";
 import "@/modules/properties/properties.css";
 import { Shell } from "@/components/shell";
 import { verifiedSubject } from "@/integrations/supabase/session";

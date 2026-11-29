@@ -54,11 +54,7 @@ export async function selectScope(form: FormData) {
     secure: process.env.NODE_ENV === "production",
     path: "/",
   });
-  redirect(
-    ["OWNER", "TENANT"].includes(data.role)
-      ? "/dashboard/comunicaciones"
-      : "/dashboard",
-  );
+  redirect("/dashboard");
 }
 export async function signOut() {
   const client = await serverClient();

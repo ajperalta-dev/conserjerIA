@@ -11,3 +11,7 @@
 10. **Comunidad.** Asambleas, votación, avisos por Resend y WhatsApp Business API con consentimiento.
 11. **Inteligencia y automatización.** OpenAI API, Edge Functions, Realtime y Cron. Revisar permisos, reintentos y aprobación de operaciones sensibles.
 12. **Producción.** Accesibilidad, PWA, recuperación, observabilidad, pruebas de carga y despliegue en Vercel.
+
+## Ampliación solicitada después de la etapa 3
+
+Se anticiparon el dashboard administrativo, el portal de residentes y el Libro Digital del Edificio. Los indicadores financieros y las visualizaciones asociadas quedan en estado pendiente hasta disponer de las fuentes de Expensas, Cobranzas y Finanzas. Las asociaciones documentales con proveedores y activos usan fichas de referencia del expediente, que se integrarán con los dominios operativos en sus etapas correspondientes.
