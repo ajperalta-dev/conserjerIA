@@ -52,3 +52,11 @@ Los planos arquitectónicos y de mensura ofrecen zoom, rotación, desplazamiento
 Pellegrini 802 tiene preparadas las fichas privadas Plano original de mensura y Presupuesto de referencia. Los archivos originales todavía deben suministrarse mediante el gestor. Las claves y documentos privados se mantienen fuera de Git.
 
 Para evitar la caché bloqueada de Vitest en Windows podés ejecutar npm test -- --no-fsModuleCache. Playwright permite PLAYWRIGHT_CHANNEL y PLAYWRIGHT_PORT para elegir navegador y puerto.
+
+## Expensas y presupuestos
+
+Abrí Expensas desde el panel. Administración con MFA puede crear categorías y presupuestos, cargar sus conceptos, simular reglas, guardar escenarios y crear liquidaciones. La base de reparto puede ser coeficiente, superficie total, partes iguales, consumo o ponderaciones personalizadas. Las exclusiones necesitan fundamento. Para un gasto individual, elegí ponderación personalizada y una sola unidad con peso positivo.
+
+Confirmá si cada importe es mensual o total del período antes de calcular. El botón de simulación del importe completo permite revisar Pellegrini sin confirmar ni emitir deuda. Una liquidación pasa por borrador, revisión y aprobación antes de publicarse. La cuenta corriente es de la unidad y conserva débitos, créditos y pagos manuales con sus fundamentos.
+
+Los pagos online, la conciliación bancaria y la entrega externa de avisos se integrarán en las etapas correspondientes. Los avisos de publicación ya se muestran en el portal.

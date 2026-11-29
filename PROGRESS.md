@@ -108,3 +108,23 @@ Playwright se ejecutó, pero los recorridos autenticados no pudieron completarse
 El PDF usado para la prueba del visor se genera como fixture técnico y se intercepta en la prueba. BOOK_VIEWER_FIXTURE=1 requiere preparar los registros de prueba indicados en el test en un entorno descartable. La prueba está deshabilitada por defecto. Los originales del inmueble siguen pendientes de carga.
 
 La alerta de Auth sobre detección de contraseñas filtradas continúa en el proyecto. Las URLs de lectura duran 60 segundos. Las referencias documentales de proveedores y activos se integrarán con los módulos correspondientes cuando se implementen.
+
+## Etapa 5 solicitada · Motor de expensas y presupuestos · 29 de noviembre de 2026
+
+Se implementaron presupuestos de 1, 3, 6 y 12 meses con interpretación UNCONFIRMED, MONTHLY o PERIOD_TOTAL. El presupuesto de referencia de Pellegrini permanece DRAFT y UNCONFIRMED, por ARS 613.206,00, desde diciembre de 2026 y durante tres meses. Confirmar la interpretación es obligatorio para calcular una liquidación.
+
+El motor conserva centavos enteros, usa NUMERIC para ponderar en PostgreSQL y aplica mayor resto con desempate estable. Primero determina la cuota del grupo de cobranza y luego la cuota de sus unidades. Los conceptos con la misma regla se consolidan y se detallan sin alterar los totales de los grupos ni de los conceptos. Las versiones de coeficientes se toman al inicio del período.
+
+Se incorporaron categorías, gastos clasificados, proveedor y respaldo documental, simulador de importes y reglas, comparación de escenarios y cuotas, aprobación, publicación, cuenta corriente por unidad, pagos parciales manuales, créditos, intereses simples configurables y planes de pago informativos. El fundamento de responsabilidad es explícito y se conservan las responsabilidades vigentes en el snapshot.
+
+Publicar genera obligaciones y movimientos en una única transacción, además de avisos privados por unidad en el portal. No se duplica el saldo anterior como débito. Las liquidaciones publicadas son inmutables y los cambios posteriores se registran como movimientos documentados. No hay dos liquidaciones activas del mismo consorcio y mes. Los pagos tienen clave idempotente y los intereses rechazan períodos superpuestos.
+
+Se agregaron PDF, XLSX y CSV generales e individuales, con importes, conceptos, coeficientes, saldo anterior, vencimiento e instrucciones bancarias. Los residentes solo pueden exportar sus obligaciones autorizadas. El dashboard consulta importes publicados y pagos manuales registrados, sin presumir conciliación bancaria.
+
+Pasaron 14 pruebas unitarias y 61 comprobaciones PostgreSQL, incluidos los seis resultados exactos exigidos de Pellegrini, la ausencia de deuda antes de publicar, la inmutabilidad, los pagos parciales, los gastos particulares y los intereses. Las migraciones y el presupuesto borrador se instalaron en Supabase.
+
+Los avisos externos por email y WhatsApp y los cobros de Mercado Pago corresponden a las integraciones posteriores. El cálculo de intereses es diario simple sobre capital vencido neto de créditos, sin capitalizar intereses previos. Los planes de pago no agregan deuda nueva. La comparación del simulador utiliza un escenario guardado en memoria y las liquidaciones incluyen comparación con el período publicado anterior.
+
+Verificación final: lint sin errores, typecheck y build de producción completados. Vitest aprobó 14 pruebas y PostgreSQL 61 comprobaciones. Playwright se inició con Chrome en el puerto 3497. Su finalización autenticada queda pendiente de la conectividad y ejecución del servidor local, que ya presentaban restricciones en la etapa anterior. No se registran esos recorridos como aprobados.
+
+Las obligaciones del ejemplo se generaron solamente en la base embebida descartable durante las pruebas. En Supabase el presupuesto de referencia conserva DRAFT / UNCONFIRMED y no se publicó una liquidación del piloto.

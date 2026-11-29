@@ -14,6 +14,75 @@ export type Database = {
   };
   public: {
     Tables: {
+      account_entries: {
+        Row: {
+          actor_id: string | null;
+          amount_cents: number;
+          charge_id: string | null;
+          consortium_id: string;
+          created_at: string;
+          due_on: string | null;
+          effective_on: string;
+          id: string;
+          interest_from: string | null;
+          interest_to: string | null;
+          kind: string;
+          rate_bps: number | null;
+          reason: string;
+          request_key: string;
+          unit_id: string;
+        };
+        Insert: {
+          actor_id?: string | null;
+          amount_cents: number;
+          charge_id?: string | null;
+          consortium_id: string;
+          created_at?: string;
+          due_on?: string | null;
+          effective_on?: string;
+          id?: string;
+          interest_from?: string | null;
+          interest_to?: string | null;
+          kind: string;
+          rate_bps?: number | null;
+          reason: string;
+          request_key: string;
+          unit_id: string;
+        };
+        Update: {
+          actor_id?: string | null;
+          amount_cents?: number;
+          charge_id?: string | null;
+          consortium_id?: string;
+          created_at?: string;
+          due_on?: string | null;
+          effective_on?: string;
+          id?: string;
+          interest_from?: string | null;
+          interest_to?: string | null;
+          kind?: string;
+          rate_bps?: number | null;
+          reason?: string;
+          request_key?: string;
+          unit_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "account_entries_consortium_id_charge_id_fkey";
+            columns: ["consortium_id", "charge_id"];
+            isOneToOne: false;
+            referencedRelation: "unit_charges";
+            referencedColumns: ["consortium_id", "id"];
+          },
+          {
+            foreignKeyName: "account_entries_consortium_id_unit_id_fkey";
+            columns: ["consortium_id", "unit_id"];
+            isOneToOne: false;
+            referencedRelation: "units";
+            referencedColumns: ["consortium_id", "id"];
+          },
+        ];
+      };
       audit_logs: {
         Row: {
           action: string;
@@ -341,6 +410,136 @@ export type Database = {
           },
         ];
       };
+      budget_items: {
+        Row: {
+          amount_cents: number;
+          budget_id: string;
+          category_id: string;
+          component: string;
+          concept: string;
+          consortium_id: string;
+          document_id: string | null;
+          expense_date: string;
+          fixed: boolean;
+          habitual: boolean;
+          id: string;
+          ordinary: boolean;
+          periodicity: string;
+          responsibility: string;
+          rule: Json;
+          scope: string;
+          supplier_id: string | null;
+        };
+        Insert: {
+          amount_cents: number;
+          budget_id: string;
+          category_id: string;
+          component?: string;
+          concept: string;
+          consortium_id: string;
+          document_id?: string | null;
+          expense_date: string;
+          fixed?: boolean;
+          habitual?: boolean;
+          id?: string;
+          ordinary?: boolean;
+          periodicity: string;
+          responsibility: string;
+          rule: Json;
+          scope?: string;
+          supplier_id?: string | null;
+        };
+        Update: {
+          amount_cents?: number;
+          budget_id?: string;
+          category_id?: string;
+          component?: string;
+          concept?: string;
+          consortium_id?: string;
+          document_id?: string | null;
+          expense_date?: string;
+          fixed?: boolean;
+          habitual?: boolean;
+          id?: string;
+          ordinary?: boolean;
+          periodicity?: string;
+          responsibility?: string;
+          rule?: Json;
+          scope?: string;
+          supplier_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "budget_items_consortium_id_budget_id_fkey";
+            columns: ["consortium_id", "budget_id"];
+            isOneToOne: false;
+            referencedRelation: "budgets";
+            referencedColumns: ["consortium_id", "id"];
+          },
+          {
+            foreignKeyName: "budget_items_consortium_id_category_id_fkey";
+            columns: ["consortium_id", "category_id"];
+            isOneToOne: false;
+            referencedRelation: "expense_categories";
+            referencedColumns: ["consortium_id", "id"];
+          },
+          {
+            foreignKeyName: "budget_items_consortium_id_document_id_fkey";
+            columns: ["consortium_id", "document_id"];
+            isOneToOne: false;
+            referencedRelation: "book_documents";
+            referencedColumns: ["consortium_id", "id"];
+          },
+          {
+            foreignKeyName: "budget_items_consortium_id_supplier_id_fkey";
+            columns: ["consortium_id", "supplier_id"];
+            isOneToOne: false;
+            referencedRelation: "book_references";
+            referencedColumns: ["consortium_id", "id"];
+          },
+        ];
+      };
+      budgets: {
+        Row: {
+          basis: string;
+          consortium_id: string;
+          created_at: string;
+          id: string;
+          months: number;
+          name: string;
+          starts_on: string;
+          status: string;
+        };
+        Insert: {
+          basis?: string;
+          consortium_id: string;
+          created_at?: string;
+          id?: string;
+          months: number;
+          name: string;
+          starts_on: string;
+          status?: string;
+        };
+        Update: {
+          basis?: string;
+          consortium_id?: string;
+          created_at?: string;
+          id?: string;
+          months?: number;
+          name?: string;
+          starts_on?: string;
+          status?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "budgets_consortium_id_fkey";
+            columns: ["consortium_id"];
+            isOneToOne: false;
+            referencedRelation: "consortiums";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       buildings: {
         Row: {
           archived_at: string | null;
@@ -518,6 +717,192 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: "organizations";
             referencedColumns: ["id"];
+          },
+        ];
+      };
+      expense_categories: {
+        Row: {
+          consortium_id: string;
+          id: string;
+          name: string;
+        };
+        Insert: {
+          consortium_id: string;
+          id?: string;
+          name: string;
+        };
+        Update: {
+          consortium_id?: string;
+          id?: string;
+          name?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "expense_categories_consortium_id_fkey";
+            columns: ["consortium_id"];
+            isOneToOne: false;
+            referencedRelation: "consortiums";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      expenses: {
+        Row: {
+          amount_cents: number;
+          category_id: string;
+          component: string;
+          concept: string;
+          consortium_id: string;
+          document_id: string | null;
+          expense_date: string;
+          fixed: boolean;
+          habitual: boolean;
+          id: string;
+          ordinary: boolean;
+          responsibility: string;
+          rule: Json;
+          scope: string;
+          supplier_id: string | null;
+        };
+        Insert: {
+          amount_cents: number;
+          category_id: string;
+          component: string;
+          concept: string;
+          consortium_id: string;
+          document_id?: string | null;
+          expense_date: string;
+          fixed: boolean;
+          habitual: boolean;
+          id?: string;
+          ordinary: boolean;
+          responsibility: string;
+          rule: Json;
+          scope: string;
+          supplier_id?: string | null;
+        };
+        Update: {
+          amount_cents?: number;
+          category_id?: string;
+          component?: string;
+          concept?: string;
+          consortium_id?: string;
+          document_id?: string | null;
+          expense_date?: string;
+          fixed?: boolean;
+          habitual?: boolean;
+          id?: string;
+          ordinary?: boolean;
+          responsibility?: string;
+          rule?: Json;
+          scope?: string;
+          supplier_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "expenses_consortium_id_category_id_fkey";
+            columns: ["consortium_id", "category_id"];
+            isOneToOne: false;
+            referencedRelation: "expense_categories";
+            referencedColumns: ["consortium_id", "id"];
+          },
+          {
+            foreignKeyName: "expenses_consortium_id_document_id_fkey";
+            columns: ["consortium_id", "document_id"];
+            isOneToOne: false;
+            referencedRelation: "book_documents";
+            referencedColumns: ["consortium_id", "id"];
+          },
+          {
+            foreignKeyName: "expenses_consortium_id_fkey";
+            columns: ["consortium_id"];
+            isOneToOne: false;
+            referencedRelation: "consortiums";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "expenses_consortium_id_supplier_id_fkey";
+            columns: ["consortium_id", "supplier_id"];
+            isOneToOne: false;
+            referencedRelation: "book_references";
+            referencedColumns: ["consortium_id", "id"];
+          },
+        ];
+      };
+      finance_events: {
+        Row: {
+          action: string;
+          actor_id: string | null;
+          consortium_id: string;
+          created_at: string;
+          id: string;
+          resource_id: string;
+        };
+        Insert: {
+          action: string;
+          actor_id?: string | null;
+          consortium_id: string;
+          created_at?: string;
+          id?: string;
+          resource_id: string;
+        };
+        Update: {
+          action?: string;
+          actor_id?: string | null;
+          consortium_id?: string;
+          created_at?: string;
+          id?: string;
+          resource_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "finance_events_consortium_id_fkey";
+            columns: ["consortium_id"];
+            isOneToOne: false;
+            referencedRelation: "consortiums";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      finance_notices: {
+        Row: {
+          consortium_id: string;
+          created_at: string;
+          id: string;
+          message: string;
+          settlement_id: string;
+          unit_id: string;
+        };
+        Insert: {
+          consortium_id: string;
+          created_at?: string;
+          id?: string;
+          message: string;
+          settlement_id: string;
+          unit_id: string;
+        };
+        Update: {
+          consortium_id?: string;
+          created_at?: string;
+          id?: string;
+          message?: string;
+          settlement_id?: string;
+          unit_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "finance_notices_consortium_id_settlement_id_fkey";
+            columns: ["consortium_id", "settlement_id"];
+            isOneToOne: false;
+            referencedRelation: "settlements";
+            referencedColumns: ["consortium_id", "id"];
+          },
+          {
+            foreignKeyName: "finance_notices_consortium_id_unit_id_fkey";
+            columns: ["consortium_id", "unit_id"];
+            isOneToOne: false;
+            referencedRelation: "units";
+            referencedColumns: ["consortium_id", "id"];
           },
         ];
       };
@@ -758,6 +1143,50 @@ export type Database = {
           updated_at?: string;
         };
         Relationships: [];
+      };
+      payment_plans: {
+        Row: {
+          amount_cents: number;
+          consortium_id: string;
+          created_at: string;
+          first_due: string;
+          id: string;
+          installments: number;
+          name: string;
+          reason: string;
+          unit_id: string;
+        };
+        Insert: {
+          amount_cents: number;
+          consortium_id: string;
+          created_at?: string;
+          first_due: string;
+          id?: string;
+          installments: number;
+          name: string;
+          reason: string;
+          unit_id: string;
+        };
+        Update: {
+          amount_cents?: number;
+          consortium_id?: string;
+          created_at?: string;
+          first_due?: string;
+          id?: string;
+          installments?: number;
+          name?: string;
+          reason?: string;
+          unit_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "payment_plans_consortium_id_unit_id_fkey";
+            columns: ["consortium_id", "unit_id"];
+            isOneToOne: false;
+            referencedRelation: "units";
+            referencedColumns: ["consortium_id", "id"];
+          },
+        ];
       };
       payment_responsibilities: {
         Row: {
@@ -1015,6 +1444,105 @@ export type Database = {
         };
         Relationships: [];
       };
+      settlements: {
+        Row: {
+          budget_id: string | null;
+          consortium_id: string;
+          created_at: string;
+          due_on: string;
+          id: string;
+          period: string;
+          published_at: string | null;
+          snapshot: Json | null;
+          state: string;
+        };
+        Insert: {
+          budget_id?: string | null;
+          consortium_id: string;
+          created_at?: string;
+          due_on: string;
+          id?: string;
+          period: string;
+          published_at?: string | null;
+          snapshot?: Json | null;
+          state?: string;
+        };
+        Update: {
+          budget_id?: string | null;
+          consortium_id?: string;
+          created_at?: string;
+          due_on?: string;
+          id?: string;
+          period?: string;
+          published_at?: string | null;
+          snapshot?: Json | null;
+          state?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "settlements_consortium_id_budget_id_fkey";
+            columns: ["consortium_id", "budget_id"];
+            isOneToOne: false;
+            referencedRelation: "budgets";
+            referencedColumns: ["consortium_id", "id"];
+          },
+          {
+            foreignKeyName: "settlements_consortium_id_fkey";
+            columns: ["consortium_id"];
+            isOneToOne: false;
+            referencedRelation: "consortiums";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      unit_charges: {
+        Row: {
+          amount_cents: number;
+          consortium_id: string;
+          due_on: string;
+          id: string;
+          prior_cents: number;
+          settlement_id: string;
+          snapshot: Json;
+          unit_id: string;
+        };
+        Insert: {
+          amount_cents: number;
+          consortium_id: string;
+          due_on: string;
+          id?: string;
+          prior_cents: number;
+          settlement_id: string;
+          snapshot: Json;
+          unit_id: string;
+        };
+        Update: {
+          amount_cents?: number;
+          consortium_id?: string;
+          due_on?: string;
+          id?: string;
+          prior_cents?: number;
+          settlement_id?: string;
+          snapshot?: Json;
+          unit_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "unit_charges_consortium_id_settlement_id_fkey";
+            columns: ["consortium_id", "settlement_id"];
+            isOneToOne: false;
+            referencedRelation: "settlements";
+            referencedColumns: ["consortium_id", "id"];
+          },
+          {
+            foreignKeyName: "unit_charges_consortium_id_unit_id_fkey";
+            columns: ["consortium_id", "unit_id"];
+            isOneToOne: false;
+            referencedRelation: "units";
+            referencedColumns: ["consortium_id", "id"];
+          },
+        ];
+      };
       unit_coefficients: {
         Row: {
           consortium_id: string;
@@ -1218,6 +1746,10 @@ export type Database = {
       };
       create_property_consortium: {
         Args: { label: string; org: string };
+        Returns: string;
+      };
+      finance_command: {
+        Args: { cid: string; operation: string; payload: Json };
         Returns: string;
       };
       has_permission: {

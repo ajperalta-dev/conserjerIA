@@ -15,3 +15,7 @@
 ## Ampliación solicitada después de la etapa 3
 
 Se anticiparon el dashboard administrativo, el portal de residentes y el Libro Digital del Edificio. Los indicadores financieros y las visualizaciones asociadas quedan en estado pendiente hasta disponer de las fuentes de Expensas, Cobranzas y Finanzas. Las asociaciones documentales con proveedores y activos usan fichas de referencia del expediente, que se integrarán con los dominios operativos en sus etapas correspondientes.
+
+## Etapa 5 solicitada por el usuario
+
+Se anticipó el motor de presupuestos, gastos, distribución, liquidación y cuenta corriente. Mercado Pago y la conciliación bancaria permanecen como integraciones posteriores. El presupuesto piloto conserva su periodicidad sin confirmar.

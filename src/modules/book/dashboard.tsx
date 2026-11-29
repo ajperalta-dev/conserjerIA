@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FinancialKpis, ResidentFinance } from "@/modules/finance/indicators";
 import { selectScope } from "@/app/cuenta/actions";
 import {
   propertyWorkspace,
@@ -28,9 +29,6 @@ const charts = [
   ["Estado de cobranzas", "Cobranzas"],
 ];
 const portalPending = [
-  ["Mis expensas", "Expensas"],
-  ["Próximo vencimiento", "Expensas"],
-  ["Historial de pagos", "Cobranzas"],
   ["Avisos del edificio", "Comunicaciones"],
   ["Incidencias propias", "Mantenimiento"],
   ["Reservas", "Reservas"],
@@ -99,16 +97,15 @@ function ReaderPortal({
             "La administración todavía no publicó un contacto para este consorcio."}
         </p>
       </section>
+      <ResidentFinance />
+      <Link className="outline" href="/dashboard/expensas">
+        Mis expensas y cuenta corriente
+      </Link>
       <div className="dashboard-grid">
         {portalPending.map(([title, module]) => (
           <section className="property-section dashboard-kpi" key={title}>
             <h2>{title}</h2>
             <p className="muted">Pendiente · {module}</p>
-            {title === "Mis expensas" && (
-              <button type="button" className="outline" disabled>
-                Pagar ahora
-              </button>
-            )}
           </section>
         ))}
       </div>
@@ -345,9 +342,18 @@ export async function Dashboard({ filters }: { filters: Filter }) {
           String(expiry.length),
           "Vencimientos documentales del período · expensas pendientes",
         )}
-        {pending.map(([title, module]) =>
-          kpi(title, "—", "Pendiente · " + module),
-        )}
+        <FinancialKpis period={period} />
+        {pending
+          .filter(
+            ([title]) =>
+              ![
+                "Expensas emitidas",
+                "Expensas cobradas",
+                "Expensas pendientes",
+                "Morosidad",
+              ].includes(title),
+          )
+          .map(([title, module]) => kpi(title, "—", "Pendiente · " + module))}
       </div>
       <section className="property-section">
         <h2>Próximos vencimientos documentales</h2>

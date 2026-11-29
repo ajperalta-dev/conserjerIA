@@ -408,5 +408,223 @@ await denied(
     "','Sin MFA','mensura')",
 );
 await denied("update book_versions set file_name='alterado.pdf'");
+
+await db.exec("reset role");
+await db.exec(fs.readFileSync("supabase/seeds/pellegrini_finance.sql", "utf8"));
+const budget = (
+  await db.query("select id from budgets where consortium_id=$1", [demo])
+).rows[0].id;
+await asUser(1, "aal2");
+const command = async (operation, payload) =>
+  (
+    await db.query("select finance_command($1,$2,$3) id", [
+      demo,
+      operation,
+      payload,
+    ])
+  ).rows[0].id;
+const settlement = await command("settlement", {
+  budget_id: budget,
+  period: "2026-12-01",
+  due_on: "2026-12-10",
+});
+await denied(
+  "select finance_command('" +
+    demo +
+    "','calculate','{\"id\":\"" +
+    settlement +
+    "\"}')",
+);
+await db.exec("reset role");
+await db.query("update budgets set basis='MONTHLY' where id=$1", [budget]);
+await asUser(1, "aal2");
+await command("calculate", { id: settlement });
+const snapshot = (
+  await db.query("select snapshot from settlements where id=$1", [settlement])
+).rows[0].snapshot;
+assert(
+  snapshot.total_cents === "61320600",
+  "SQL conserva el total exacto del presupuesto de referencia",
+);
+const amounts = (
+  await db.query(
+    "select u.registry_code,sum((value->>'amount_cents')::numeric)::text amount from settlements s,jsonb_array_elements(s.snapshot->'units') value join units u on u.id=(value->>'id')::uuid where s.id=$1 group by u.registry_code order by u.registry_code",
+    [settlement],
+  )
+).rows;
+const groupTotals = [
+  BigInt(amounts[0].amount),
+  BigInt(amounts[1].amount),
+  BigInt(amounts[2].amount),
+  BigInt(amounts[3].amount),
+  BigInt(amounts[4].amount) + BigInt(amounts[6].amount),
+  BigInt(amounts[5].amount) + BigInt(amounts[7].amount),
+];
+assert(
+  groupTotals.join(",") ===
+    "7444321,13809399,6506116,8658469,12405157,12497138",
+  "SQL reproduce los seis grupos y sus centavos exactos",
+);
+await denied(
+  "select finance_command('" +
+    demo +
+    "','settlement','{\"budget_id\":\"" +
+    budget +
+    '","period":"2026-12-01","due_on":"2026-12-10"}\')',
+);
+assert(
+  (await db.query("select * from account_entries")).rows.length === 0,
+  "La simulación no genera deuda",
+);
+for (const state of ["PENDING_APPROVAL", "APPROVED", "PUBLISHED"])
+  await command("transition", { id: settlement, state });
+assert(
+  (
+    await db.query("select * from unit_charges where settlement_id=$1", [
+      settlement,
+    ])
+  ).rows.length === 8,
+  "Publicación crea ocho obligaciones, una por unidad",
+);
+assert(
+  (
+    await db.query(
+      "select sum(case when kind='DEBIT' then amount_cents else -amount_cents end)::text total from account_entries where consortium_id=$1",
+      [demo],
+    )
+  ).rows[0].total === "61320600",
+  "El total publicado coincide con los débitos de las unidades",
+);
+const request = uid(900);
+const payment = {
+  unit_id: a,
+  kind: "PAYMENT",
+  amount_cents: "10000",
+  effective_on: "2026-12-11",
+  due_on: "",
+  reason: "Pago parcial de prueba",
+  request_key: request,
+};
+const paymentId = await command("entry", payment);
+assert(
+  paymentId === (await command("entry", payment)),
+  "Reintentar un pago no duplica el crédito",
+);
+await denied(
+  "select finance_command('" +
+    demo +
+    "','calculate','{\"id\":\"" +
+    settlement +
+    "\"}')",
+);
+await denied("update unit_charges set amount_cents=1");
+await asUser(3);
+assert(
+  (await db.query("select * from unit_charges")).rows.length === 1,
+  "Inquilino solo ve la obligación de su unidad",
+);
+await denied("select finance_command('" + demo + "','entry','{}')");
+
+await asUser(1, "aal2");
+let replayRejected = false;
+try {
+  await command("entry", { ...payment, amount_cents: "20000" });
+} catch {
+  replayRejected = true;
+}
+assert(
+  replayRejected,
+  "Una clave de pago no puede reutilizarse con otro importe",
+);
+const cat = (
+  await db.query(
+    "select id from expense_categories where consortium_id=$1 limit 1",
+    [demo],
+  )
+).rows[0].id;
+const line = {
+  category_id: cat,
+  concept: "Gasto particular",
+  amount_cents: "321",
+  expense_date: "2027-01-01",
+  ordinary: true,
+  habitual: false,
+  fixed: false,
+  scope: "INDIVIDUAL",
+  component: "PARTICULAR",
+  responsibility: "Contrato ficticio de prueba",
+  rule: { method: "CUSTOM", weights: { [a]: "1" }, excluded: [], reason: "" },
+};
+await command("expense", {
+  items: [
+    line,
+    {
+      ...line,
+      concept: "Descuento documentado",
+      component: "DISCOUNT",
+      amount_cents: "-21",
+    },
+  ],
+});
+const individual = await command("settlement", {
+  period: "2027-01-01",
+  due_on: "2027-01-10",
+});
+await command("calculate", { id: individual });
+const individualSnapshot = (
+  await db.query("select snapshot from settlements where id=$1", [individual])
+).rows[0].snapshot;
+assert(
+  individualSnapshot.units.find((u) => u.id === a).amount_cents === "300" &&
+    individualSnapshot.units
+      .filter((u) => u.id !== a)
+      .every((u) => u.amount_cents === "0"),
+  "Gastos particulares y descuentos solo afectan a la unidad asignada",
+);
+const linesTotal = individualSnapshot.units.reduce(
+  (sum, u) =>
+    sum + u.lines.reduce((partial, l) => partial + BigInt(l.amount_cents), 0n),
+  0n,
+);
+assert(
+  linesTotal === 300n,
+  "El detalle por concepto reconcilia con el importe total",
+);
+await command("entry", {
+  unit_id: a,
+  kind: "DEBIT",
+  amount_cents: "10000",
+  effective_on: "2020-01-01",
+  due_on: "2020-01-01",
+  reason: "Capital ficticio vencido",
+  request_key: uid(902),
+});
+const interest = {
+  unit_id: a,
+  interest_from: "2020-01-02",
+  interest_to: "2020-01-03",
+  rate_bps: 300,
+  reason: "Tasa de prueba expresamente configurada",
+  request_key: uid(903),
+};
+const interestId = await command("interest", interest);
+assert(
+  (
+    await db.query("select amount_cents from account_entries where id=$1", [
+      interestId,
+    ])
+  ).rows[0].amount_cents === 10,
+  "Interés diario simple exacto de diez centavos",
+);
+let overlapRejected = false;
+try {
+  await command("interest", { ...interest, request_key: uid(904) });
+} catch {
+  overlapRejected = true;
+}
+assert(
+  overlapRejected,
+  "Los intereses no se duplican en períodos superpuestos",
+);
 console.log(checks + " PostgreSQL security checks passed.");
 await db.close();
