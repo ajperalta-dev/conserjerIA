@@ -6,6 +6,7 @@ export default async function Page({
   params: Promise<{ modulo: string }>;
 }) {
   const { modulo } = await params;
+  if (modulo === "documentacion") redirect("/dashboard/libro");
   if (modulo === "consorcios") redirect("/dashboard/propiedades");
   if (modulo === "unidades" || modulo === "residentes")
     redirect("/dashboard/propiedades/" + modulo);

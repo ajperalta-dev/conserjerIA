@@ -1,0 +1,112 @@
+.book-toolbar,
+.book-toolbar form {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin: 0.55rem 0;
+}
+.book-toolbar label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.book-toolbar select {
+  max-width: min(54vw, 340px);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 6px;
+  padding: 0.35rem;
+}
+.book-viewer {
+  background: var(--surface);
+  color: var(--ink);
+}
+.book-viewer:fullscreen {
+  padding: 1rem;
+  overflow: auto;
+}
+.book-viewport {
+  overflow: auto;
+  max-height: 65vh;
+  background: var(--background);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: grab;
+}
+.book-viewport:active {
+  cursor: grabbing;
+}
+.book-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background: #064bc7;
+  color: #fff;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  min-width: 32px;
+  min-height: 32px;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 1px 6px #15254988;
+}
+.book-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 60vh;
+  overflow: auto;
+  padding: 1rem;
+  background: var(--background);
+}
+.book-drop {
+  padding: 1.1rem;
+  border: 2px dashed var(--line);
+  border-radius: 10px;
+  background: var(--background);
+}
+.dashboard-grid {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr));
+  margin: 1rem 0;
+}
+.dashboard-kpi {
+  margin: 0;
+  display: grid;
+  gap: 0.55rem;
+}
+.dashboard-kpi h2 {
+  font-size: 1rem;
+  margin: 0;
+}
+.dashboard-kpi strong {
+  font-size: 1.7rem;
+}
+.dashboard-chart {
+  min-height: 85px;
+}
+.dashboard-chart summary {
+  font-weight: 650;
+  cursor: pointer;
+}
+.dashboard-chart p {
+  margin-top: 0.65rem;
+}
+.resident-panel a {
+  overflow-wrap: anywhere;
+}
+.resident-panel button:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+@media (max-width: 560px) {
+  .book-toolbar .outline {
+    padding: 0.5rem;
+  }
+  .book-viewer:fullscreen {
+    padding: 0.6rem;
+  }
+  .resident-panel .dashboard-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -75,6 +75,272 @@ export type Database = {
           },
         ];
       };
+      book_documents: {
+        Row: {
+          category: string;
+          consortium_id: string;
+          created_at: string;
+          expires_on: string | null;
+          folder: string;
+          id: string;
+          reference_id: string | null;
+          tags: string[];
+          title: string;
+          unit_id: string | null;
+        };
+        Insert: {
+          category: string;
+          consortium_id: string;
+          created_at?: string;
+          expires_on?: string | null;
+          folder?: string;
+          id?: string;
+          reference_id?: string | null;
+          tags?: string[];
+          title: string;
+          unit_id?: string | null;
+        };
+        Update: {
+          category?: string;
+          consortium_id?: string;
+          created_at?: string;
+          expires_on?: string | null;
+          folder?: string;
+          id?: string;
+          reference_id?: string | null;
+          tags?: string[];
+          title?: string;
+          unit_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "book_documents_consortium_id_fkey";
+            columns: ["consortium_id"];
+            isOneToOne: false;
+            referencedRelation: "consortiums";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "book_documents_consortium_id_reference_id_fkey";
+            columns: ["consortium_id", "reference_id"];
+            isOneToOne: false;
+            referencedRelation: "book_references";
+            referencedColumns: ["consortium_id", "id"];
+          },
+          {
+            foreignKeyName: "book_documents_consortium_id_unit_id_fkey";
+            columns: ["consortium_id", "unit_id"];
+            isOneToOne: false;
+            referencedRelation: "units";
+            referencedColumns: ["consortium_id", "id"];
+          },
+        ];
+      };
+      book_events: {
+        Row: {
+          action: string;
+          actor_id: string | null;
+          consortium_id: string;
+          created_at: string;
+          document_id: string;
+          id: string;
+        };
+        Insert: {
+          action: string;
+          actor_id?: string | null;
+          consortium_id: string;
+          created_at?: string;
+          document_id: string;
+          id?: string;
+        };
+        Update: {
+          action?: string;
+          actor_id?: string | null;
+          consortium_id?: string;
+          created_at?: string;
+          document_id?: string;
+          id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "book_events_consortium_id_document_id_fkey";
+            columns: ["consortium_id", "document_id"];
+            isOneToOne: false;
+            referencedRelation: "book_documents";
+            referencedColumns: ["consortium_id", "id"];
+          },
+        ];
+      };
+      book_markers: {
+        Row: {
+          consortium_id: string;
+          floor_label: string | null;
+          id: string;
+          kind: string;
+          label: string;
+          page: number;
+          reference_id: string | null;
+          unit_id: string | null;
+          version_id: string;
+          x: number;
+          y: number;
+        };
+        Insert: {
+          consortium_id: string;
+          floor_label?: string | null;
+          id?: string;
+          kind: string;
+          label: string;
+          page: number;
+          reference_id?: string | null;
+          unit_id?: string | null;
+          version_id: string;
+          x: number;
+          y: number;
+        };
+        Update: {
+          consortium_id?: string;
+          floor_label?: string | null;
+          id?: string;
+          kind?: string;
+          label?: string;
+          page?: number;
+          reference_id?: string | null;
+          unit_id?: string | null;
+          version_id?: string;
+          x?: number;
+          y?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "book_markers_consortium_id_reference_id_fkey";
+            columns: ["consortium_id", "reference_id"];
+            isOneToOne: false;
+            referencedRelation: "book_references";
+            referencedColumns: ["consortium_id", "id"];
+          },
+          {
+            foreignKeyName: "book_markers_consortium_id_unit_id_fkey";
+            columns: ["consortium_id", "unit_id"];
+            isOneToOne: false;
+            referencedRelation: "units";
+            referencedColumns: ["consortium_id", "id"];
+          },
+          {
+            foreignKeyName: "book_markers_consortium_id_version_id_fkey";
+            columns: ["consortium_id", "version_id"];
+            isOneToOne: false;
+            referencedRelation: "book_versions";
+            referencedColumns: ["consortium_id", "id"];
+          },
+        ];
+      };
+      book_permissions: {
+        Row: {
+          consortium_id: string;
+          document_id: string;
+          user_id: string;
+        };
+        Insert: {
+          consortium_id: string;
+          document_id: string;
+          user_id: string;
+        };
+        Update: {
+          consortium_id?: string;
+          document_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "book_permissions_consortium_id_document_id_fkey";
+            columns: ["consortium_id", "document_id"];
+            isOneToOne: false;
+            referencedRelation: "book_documents";
+            referencedColumns: ["consortium_id", "id"];
+          },
+          {
+            foreignKeyName: "book_permissions_consortium_id_user_id_fkey";
+            columns: ["consortium_id", "user_id"];
+            isOneToOne: false;
+            referencedRelation: "consortium_members";
+            referencedColumns: ["consortium_id", "user_id"];
+          },
+        ];
+      };
+      book_references: {
+        Row: {
+          consortium_id: string;
+          details: string | null;
+          id: string;
+          kind: string;
+          name: string;
+        };
+        Insert: {
+          consortium_id: string;
+          details?: string | null;
+          id?: string;
+          kind: string;
+          name: string;
+        };
+        Update: {
+          consortium_id?: string;
+          details?: string | null;
+          id?: string;
+          kind?: string;
+          name?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "book_references_consortium_id_fkey";
+            columns: ["consortium_id"];
+            isOneToOne: false;
+            referencedRelation: "consortiums";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      book_versions: {
+        Row: {
+          consortium_id: string;
+          created_at: string;
+          document_id: string;
+          file_name: string;
+          id: string;
+          mime: string;
+          path: string;
+          size_bytes: number;
+        };
+        Insert: {
+          consortium_id: string;
+          created_at?: string;
+          document_id: string;
+          file_name: string;
+          id?: string;
+          mime: string;
+          path: string;
+          size_bytes: number;
+        };
+        Update: {
+          consortium_id?: string;
+          created_at?: string;
+          document_id?: string;
+          file_name?: string;
+          id?: string;
+          mime?: string;
+          path?: string;
+          size_bytes?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "book_versions_consortium_id_document_id_fkey";
+            columns: ["consortium_id", "document_id"];
+            isOneToOne: false;
+            referencedRelation: "book_documents";
+            referencedColumns: ["consortium_id", "id"];
+          },
+        ];
+      };
       buildings: {
         Row: {
           archived_at: string | null;
@@ -110,6 +376,8 @@ export type Database = {
       consortium_details: {
         Row: {
           address: string | null;
+          administration_email: string | null;
+          administration_phone: string | null;
           bylaws: string | null;
           cadastral_code: string | null;
           closing_day: number | null;
@@ -128,6 +396,8 @@ export type Database = {
         };
         Insert: {
           address?: string | null;
+          administration_email?: string | null;
+          administration_phone?: string | null;
           bylaws?: string | null;
           cadastral_code?: string | null;
           closing_day?: number | null;
@@ -146,6 +416,8 @@ export type Database = {
         };
         Update: {
           address?: string | null;
+          administration_email?: string | null;
+          administration_phone?: string | null;
           bylaws?: string | null;
           cadastral_code?: string | null;
           closing_day?: number | null;
@@ -938,6 +1210,10 @@ export type Database = {
     Functions: {
       accept_invitation: {
         Args: { invitation_id: string };
+        Returns: undefined;
+      };
+      book_access: {
+        Args: { purpose: string; target: string };
         Returns: undefined;
       };
       create_property_consortium: {

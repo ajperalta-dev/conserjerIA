@@ -38,6 +38,10 @@ export const tables = {
     fields: [
       field("cuit", "CUIT"),
       field("address", "Dirección"),
+      field("administration_email", "Email de administración", {
+        input: "email",
+      }),
+      field("administration_phone", "Teléfono de administración"),
       field("province", "Provincia"),
       field("department", "Departamento"),
       field("locality", "Localidad"),

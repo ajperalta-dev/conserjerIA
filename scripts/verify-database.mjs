@@ -11,6 +11,7 @@ await db.exec(`
  grant execute on all functions in schema auth to authenticated;
  create table storage.objects(id uuid primary key,bucket_id text,name text);
  alter table storage.objects enable row level security;
+ grant usage on schema storage to authenticated; grant select on storage.objects to authenticated;
  create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
 `);
 for (const file of fs
@@ -331,5 +332,81 @@ assert(
   ).rows[0].role === "OWNER",
   "La vinculación conserva el rol preexistente",
 );
+
+await db.exec("reset role");
+const document = (
+  await db.query(
+    "insert into book_documents(consortium_id,title,category,unit_id) values($1,'Plano privado','mensura',$2) returning id",
+    [demo, a],
+  )
+).rows[0].id;
+const version = uid(701);
+const objectPath = demo + "/" + document + "/" + version;
+await db.query(
+  "insert into book_versions(id,consortium_id,document_id,path,file_name,mime,size_bytes) values($1,$2,$3,$4,'plano.pdf','application/pdf',20)",
+  [version, demo, document, objectPath],
+);
+await db.query(
+  "insert into storage.objects(id,bucket_id,name) values($1,'building-book',$2)",
+  [uid(702), objectPath],
+);
+await asUser(2);
+assert(
+  (await db.query("select * from book_documents")).rows.length === 0,
+  "El propietario requiere permiso explícito del documento",
+);
+await denied("select book_access('" + version + "','vista')");
+await db.exec("reset role");
+await db.query(
+  "insert into book_permissions(document_id,consortium_id,user_id) values($1,$2,$3),($1,$2,$4)",
+  [document, demo, uid(2), uid(3)],
+);
+await asUser(3);
+assert(
+  (await db.query("select * from book_versions")).rows.length === 0,
+  "La autorización documental no concede acceso a otra unidad",
+);
+await denied("select book_access('" + version + "','descarga')");
+await asUser(2);
+assert(
+  (await db.query("select * from book_versions")).rows.length === 1,
+  "El titular autorizado puede consultar versiones",
+);
+assert(
+  (await db.query("select * from storage.objects")).rows.length === 0,
+  "Storage exige el registro previo del acceso",
+);
+await db.query("select book_access($1,'vista')", [version]);
+assert(
+  (await db.query("select * from storage.objects")).rows.length === 1,
+  "El acceso registrado habilita un ticket de lectura",
+);
+await db.exec("reset role");
+const event = (
+  await db.query(
+    "select action from book_events where document_id=$1 and actor_id=$2 and action='vista'",
+    [document, uid(2)],
+  )
+).rows[0];
+assert(
+  event?.action === "vista",
+  "El acceso sensible queda auditado con su actor",
+);
+await db.query(
+  "delete from book_permissions where document_id=$1 and user_id=$2",
+  [document, uid(2)],
+);
+await asUser(2);
+assert(
+  (await db.query("select * from storage.objects")).rows.length === 0,
+  "Revocar el permiso bloquea nuevos accesos incluso con ticket",
+);
+await asUser(1);
+await denied(
+  "insert into book_documents(consortium_id,title,category) values('" +
+    demo +
+    "','Sin MFA','mensura')",
+);
+await denied("update book_versions set file_name='alterado.pdf'");
 console.log(checks + " PostgreSQL security checks passed.");
 await db.close();
