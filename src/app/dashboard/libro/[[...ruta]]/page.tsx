@@ -368,6 +368,7 @@ export default async function BookPage({
     <>
       <Link href={bookPath}>‹ Libro Digital del Edificio</Link>
       <h1>{doc.title}</h1>
+      {isAdmin && selected && <Link className="outline" href={bookPath+"/ia/"+selected.id}>Procesar con IA</Link>}
       <p className="muted">
         {label(doc.category)} · {doc.folder || "General"}
         {doc.expires_on && " · Vence " + doc.expires_on}

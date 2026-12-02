@@ -1,0 +1,48 @@
+.community {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.community-body {
+  white-space: pre-wrap;
+}
+.community fieldset {
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  margin: 1rem 0;
+}
+.community input[type="checkbox"] {
+  width: auto;
+  margin-right: 0.5rem;
+}
+.community-calendar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+.community-calendar article {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.5rem;
+  min-height: 100px;
+  min-width: 0;
+  font-size: 0.8rem;
+  background: var(--surface);
+}
+@media (max-width: 640px) {
+  .community-calendar {
+    display: block;
+  }
+  .community-calendar > strong,
+  .community-calendar > div:empty {
+    display: none;
+  }
+  .community-calendar article {
+    min-height: 0;
+    margin: 0.5rem 0;
+  }
+  .community .property-form button {
+    width: 100%;
+  }
+}

@@ -1,0 +1,44 @@
+.payables {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.payables input[type="checkbox"] {
+  width: auto;
+  margin-right: 0.5rem;
+}
+.ap-calendar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  margin: 1rem 0;
+}
+.ap-calendar > div {
+  min-height: 95px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: 0.5rem;
+  border-radius: 6px;
+  min-width: 0;
+}
+.ap-calendar a {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--primary);
+  margin-top: 0.4rem;
+}
+@media (max-width: 640px) {
+  .ap-calendar {
+    display: block;
+  }
+  .ap-calendar > strong,
+  .ap-calendar > div:empty {
+    display: none;
+  }
+  .ap-calendar > div {
+    min-height: 0;
+    margin: 0.4rem 0;
+  }
+  .payables .property-form button {
+    width: 100%;
+  }
+}

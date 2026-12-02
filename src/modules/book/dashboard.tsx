@@ -1,5 +1,8 @@
 import Link from "next/link";
 import { FinancialKpis, ResidentFinance } from "@/modules/finance/indicators";
+import { PayableKpis } from "@/modules/payables/indicators";
+import { OperationsSummary } from "@/modules/operations/indicators";
+import { CommunitySummary } from "@/modules/community/indicators";
 import { selectScope } from "@/app/cuenta/actions";
 import {
   propertyWorkspace,
@@ -98,16 +101,27 @@ function ReaderPortal({
         </p>
       </section>
       <ResidentFinance />
+      <OperationsSummary />
+      <CommunitySummary />
       <Link className="outline" href="/dashboard/expensas">
         Mis expensas y cuenta corriente
       </Link>
       <div className="dashboard-grid">
-        {portalPending.map(([title, module]) => (
-          <section className="property-section dashboard-kpi" key={title}>
-            <h2>{title}</h2>
-            <p className="muted">Pendiente · {module}</p>
-          </section>
-        ))}
+        {portalPending
+          .filter(
+            ([title]) =>
+              ![
+                "Incidencias propias",
+                "Avisos del edificio",
+                "Reservas",
+              ].includes(title),
+          )
+          .map(([title, module]) => (
+            <section className="property-section dashboard-kpi" key={title}>
+              <h2>{title}</h2>
+              <p className="muted">Pendiente · {module}</p>
+            </section>
+          ))}
       </div>
     </div>
   );
@@ -343,6 +357,9 @@ export async function Dashboard({ filters }: { filters: Filter }) {
           "Vencimientos documentales del período · expensas pendientes",
         )}
         <FinancialKpis period={period} />
+        <PayableKpis period={period} />
+        <OperationsSummary />
+        <CommunitySummary />
         {pending
           .filter(
             ([title]) =>
@@ -351,6 +368,9 @@ export async function Dashboard({ filters }: { filters: Filter }) {
                 "Expensas cobradas",
                 "Expensas pendientes",
                 "Morosidad",
+                "Servicios pendientes de pago",
+                "Egresos mensuales",
+                "Incidencias abiertas",
               ].includes(title),
           )
           .map(([title, module]) => kpi(title, "—", "Pendiente · " + module))}

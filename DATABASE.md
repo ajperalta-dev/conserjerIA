@@ -1,4 +1,20 @@
 # Modelo relacional
+
+## Cobranzas incorporadas en la etapa 6 solicitada
+
+payment_intents referencia la obligación unit_charges, su unidad y la cuenta Auth que inicia el checkout. payments conserva identificador externo, estado, fecha canónica e importe aplicado. payment_allocations enlaza cada crédito o reversión con el movimiento inmutable de account_entries. payment_events deduplica las observaciones del proveedor y guarda su resultado. Todas estas referencias conservan el consorcio mediante claves compuestas.
+
+external_payments enlaza un cobro verificado con su obligación y su movimiento; la referencia es única por consorcio. Puede reutilizar un pago manual anterior. payment_proofs conserva referencia, archivo privado y estado de revisión, separado del crédito financiero. payment_mandates registra solicitudes de autorización fija y su cancelación; no representa una suscripción activa. Los tickets privados de descarga no tienen acceso directo de clientes.
+
+collection_charge_balances devuelve exclusivamente los importes aplicados a obligaciones de unidades autorizadas. Permite que titular e inquilino vean una misma deuda actualizada sin revelar los datos privados de quien efectuó el pago. Los comprobantes e intentos siguen restringidos a su iniciador y al personal con permiso financiero.
+
+El detalle de activación y de las integraciones todavía pendientes está en PAYMENTS.md. Las secciones siguientes conservan el diseño y evolución de las etapas anteriores.
+
+## Proveedores y obligaciones
+
+supplier_categories, suppliers, supplier_bank_versions, supplier_contracts y service_accounts relacionan proveedores, servicios y documentos con el mismo consorcio. supplier_bills deduplica el número normalizado por proveedor y calcula el total desde neto e impuestos. bill_approvals conserva aprobadores distintos; el límite y su cambio también tienen doble control.
+
+supplier_payments y payable_movements separan obligación y pago. supplier_bill_exports permite incorporar cada factura aprobada una sola vez a expenses o budget_items sin volver a devengar al pagar. supplier_requests y supplier_quotes comparan ofertas; work_orders conserva aprobación, cierre y evaluación. Todas las tablas públicas tienen RLS y las escrituras pasan por payable_command.
 El esquema instalado contiene organizations, profiles, organization_members, consortiums, consortium_members, role_permissions, invitations y audit_logs. Todas usan UUID y timestamps. Las membresías son únicas por usuario y alcance. Las claves compuestas atan la membresía del consorcio a la organización correcta. El catálogo de permisos es solo lectura para clientes. SUPER_ADMIN se asigna mediante private.platform_admins por un operador SQL autorizado.
 
 ## Jerarquía y etapas

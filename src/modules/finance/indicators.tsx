@@ -5,7 +5,7 @@ export async function FinancialKpis({ period }: { period: string }) {
   const { read, client, scope } = await propertyWorkspace();
   const [year, month] = period.split("-").map(Number);
   const next = new Date(Date.UTC(year, month, 1)).toISOString().slice(0, 10);
-  const [entries, charges, settlements] = await Promise.all([
+  const [entries, charges, settlements, allocations] = await Promise.all([
     read("account_entries"),
     read("unit_charges"),
     client
@@ -14,6 +14,7 @@ export async function FinancialKpis({ period }: { period: string }) {
       .eq("consortium_id", scope.consortium_id)
       .eq("period", period + "-01")
       .in("state", ["PUBLISHED", "CLOSED"]),
+    read("payment_allocations"),
   ]);
   if (settlements.error)
     throw Error("No se pudieron consultar indicadores de expensas.");
@@ -22,12 +23,25 @@ export async function FinancialKpis({ period }: { period: string }) {
     .filter((row) => ids.has(String(row.settlement_id)))
     .reduce((s, row) => s + BigInt(String(row.amount_cents)), 0n);
   const relevant = entries.filter((row) => String(row.effective_on) < next);
-  const paid = relevant
+  const gross = relevant
     .filter(
       (row) =>
         row.kind === "PAYMENT" && String(row.effective_on) >= period + "-01",
     )
     .reduce((s, row) => s + BigInt(String(row.amount_cents)), 0n);
+  const monthEntryIds = new Set(
+    relevant
+      .filter((row) => String(row.effective_on) >= period + "-01")
+      .map((row) => row.id),
+  );
+  const paid =
+    gross +
+    allocations
+      .filter(
+        (a) =>
+          BigInt(String(a.amount_cents)) < 0n && monthEntryIds.has(a.entry_id),
+      )
+      .reduce((sum, a) => sum + BigInt(String(a.amount_cents)), 0n);
   const unitIds = new Set(relevant.map((row) => String(row.unit_id)));
   let debt = 0n,
     overdue = 0n,
@@ -55,7 +69,7 @@ export async function FinancialKpis({ period }: { period: string }) {
     [
       "Expensas cobradas",
       money(paid),
-      "Pagos manuales registrados en " + period,
+      "Pagos registrados netos de reversiones en " + period,
     ],
     [
       "Expensas pendientes",
@@ -116,12 +130,12 @@ export async function ResidentFinance() {
       <Link className="outline" href="/dashboard/expensas">
         Liquidaciones, pagos y cuenta corriente
       </Link>
-      <button type="button" className="outline" disabled>
+      <Link href="/dashboard/cobranzas" className="outline">
         Pagar ahora
-      </button>
+      </Link>
       <p className="muted">
-        Pago online pendiente de Mercado Pago. Los pagos confirmados por
-        administración figuran en tu cuenta.
+        Consultá los medios habilitados por tu consorcio. Los comprobantes se
+        verifican antes de imputarse.
       </p>
       {notices
         .sort((a, b) =>

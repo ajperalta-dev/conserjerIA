@@ -17,12 +17,14 @@ export function OperationForm({
   children,
   submit = "Guardar",
   outline = false,
+  disabled = false,
 }: {
   action?: Operation;
   hidden?: Record<string, string>;
   children?: React.ReactNode;
   submit?: string;
   outline?: boolean;
+  disabled?: boolean;
 }) {
   const [state, formAction, pending] = useActionState(action, {});
   const router = useRouter();
@@ -35,7 +37,10 @@ export function OperationForm({
         <input key={name} type="hidden" name={name} value={value} />
       ))}
       {children}
-      <button className={outline ? "outline" : "primary"} disabled={pending}>
+      <button
+        className={outline ? "outline" : "primary"}
+        disabled={pending || disabled}
+      >
         {pending ? "Guardando…" : submit}
       </button>
       {state.error && (

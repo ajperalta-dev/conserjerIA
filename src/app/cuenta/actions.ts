@@ -41,10 +41,15 @@ export async function saveAccount(_: string, form: FormData) {
 export async function selectScope(form: FormData) {
   const id = z.uuid().parse(form.get("consortium"));
   const client = await serverClient();
+  const {
+    data: { user },
+  } = await client.auth.getUser();
+  if (!user) redirect("/acceso");
   const { data, error } = await client
     .from("consortium_members")
     .select("organization_id,consortium_id,role")
     .eq("consortium_id", id)
+    .eq("user_id", user.id)
     .single();
   if (error || !data) throw new Error("Consorcio sin autorización");
   const jar = await cookies();
@@ -54,7 +59,11 @@ export async function selectScope(form: FormData) {
     secure: process.env.NODE_ENV === "production",
     path: "/",
   });
-  redirect("/dashboard");
+  redirect(
+    form.get("community_calendar") === "1"
+      ? "/dashboard/comunidad/calendario"
+      : "/dashboard",
+  );
 }
 export async function signOut() {
   const client = await serverClient();

@@ -1,4 +1,30 @@
 # Arquitectura
+
+## Comunidad · fase 10
+
+community_command aplica membresía y MFA administrativo a avisos, asambleas y reservas. La publicación interna es un job de PostgreSQL; los canales externos usan una cola exclusiva con revalidación de audiencia/consentimiento y estados de aceptación separados de entrega. El worker de servidor usa Resend REST, Web Push cifrado y WhatsApp configurado. Los adjuntos tienen RLS y tickets de lectura auditados.
+
+Las votaciones congelan un padrón de pesos explícitos y la versión de poderes; votos inmutables únicos por votación/unidad y reglas NUMERIC sin redondeos silenciosos. Las reservas usan exclusión GiST por espacio y rango horario, snapshot de condiciones versionadas y movimientos idempotentes por unidad para precio y depósito. La disponibilidad compartida no expone unidad, usuario ni cargos de otros residentes. El calendario reutiliza las fuentes autorizadas por RLS y la selección de consorcio valida explícitamente al usuario actual.
+
+## Operaciones del edificio · fase 09
+
+El dominio operations reutiliza book_references como identidad del activo y los marcadores del visor. Los tickets tienen alcance de reportante o personal operativo del consorcio; planes, ejecuciones y detalles de órdenes son de acceso operativo. Las mutaciones pasan por operations_command con contexto verificado, bloqueo por consorcio y MFA para gestión sensible. Los cambios conservan snapshots anteriores y posteriores en operation_events.
+
+Storage operations es privado. La lectura exige autorización actual y un ticket de 60 segundos emitido tras auditar el acceso. qrcode-generator, fijado en el lockfile, genera SVG local sin enviar identificadores a terceros. El job privado operations_reminders corre cada hora con pg_cron, deduplica por plan/fecha y publica notificaciones internas. maintenance_work_details enlaza work_orders y supplier_bills existentes sin generar registros financieros adicionales.
+
+## Cobranzas · etapa 6 solicitada
+
+PaymentProvider define el contrato de checkout, verificación y capacidades. MercadoPagoProvider usa la API REST oficial desde servidor. La configuración vincula cada consorcio con su collector y rechaza collectors compartidos entre entradas de configuración. No se almacenan tarjetas ni tokens en tablas públicas.
+
+payment_intents vincula obligación, unidad, importe, cuenta de cobro y entorno; payments conserva el estado verificado, payment_events la idempotencia y payment_allocations los movimientos inmutables de cuenta corriente. Los pagos externos tienen referencia única. La imputación de un pago manual existente reutiliza su movimiento y no crea crédito adicional.
+
+El webhook valida HMAC y antigüedad, consulta la API con la credencial del consorcio y verifica referencia, collector, moneda, importe y live_mode. Un RPC reservado a service_role aplica el evento bajo bloqueo por consorcio. authenticated no puede invocarlo ni modificar las tablas. Los pagos sandbox no generan movimientos reales. Una devolución agrega un débito documentado; no elimina el pago original. Las discrepancias de orden y cobros repetidos se conservan para revisión.
+
+payment_proofs usa Storage privado, archivos de hasta 5 MB y validación de firma PDF/PNG/JPG en servidor. Una descarga requiere un ticket de 60 segundos emitido después de verificar permisos y registrar auditoría. Los mandatos conservan autorización, importe fijo y límite, pero permanecen solicitados y cancelables; no representan un débito activo. Ver PAYMENTS.md para el trabajo de activación pendiente.
+
+## Proveedores y cuentas por pagar · etapa 7 solicitada
+
+El dominio payables separa proveedor, versiones de CBU, servicio, factura, aprobaciones, intento de pago y movimiento de obligación. payable_command valida la membresía con MFA, aplica bloqueo por consorcio y registra auditoría. La factura aprobada genera un devengamiento una sola vez. Su exportación a expenses o budget_items se vincula en supplier_bill_exports; el posterior pago solo cancela la cuenta por pagar. Cambios bancarios y facturas sobre el límite requieren personas distintas. El canal externo queda explícito; no hay adaptador directo o programado habilitado.
 App Router separa la landing pública, la vista previa navegable sin datos y el punto de entrada privado. El servidor verifica las claims de Supabase antes de renderizar el área privada. Sin configuración o sesión válida redirige a acceso. La interfaz pública no consulta datos financieros ni proveedores.
  
 ## Capas

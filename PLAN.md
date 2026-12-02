@@ -1,4 +1,8 @@
 # Plan de ConserjerIA
+
+Fase 10 solicitada: Comunidad incorpora comunicaciones, canales con consentimiento, asambleas y votaciones, reservas y calendario central; los canales externos requieren activación y credenciales. No amplía los pendientes contables de la fase 08.
+
+Fase 09 solicitada: se anticipó Operaciones del edificio, con inventario, incidencias, preventivo, evidencias y enlace de órdenes existentes. Conserva el orden histórico del plan siguiente y no amplía la fase contable pendiente.
 1. **Fundación.** Marca, landing, shell responsive, catálogo y contratos. Cierre con pruebas y compilación.
 2. **Identidad y aislamiento.** Supabase Auth, invitaciones, administración como tenant, membresías, roles y RLS. Probar aislamiento entre dos administraciones.
 3. **Patrimonio y personas.** Consorcios, unidades, titulares, inquilinos y relaciones históricas. Validar coeficientes.
@@ -19,3 +23,7 @@ Se anticiparon el dashboard administrativo, el portal de residentes y el Libro D
 ## Etapa 5 solicitada por el usuario
 
 Se anticipó el motor de presupuestos, gastos, distribución, liquidación y cuenta corriente. Mercado Pago y la conciliación bancaria permanecen como integraciones posteriores. El presupuesto piloto conserva su periodicidad sin confirmar.
+
+## Etapa 6 solicitada por el usuario · Cobranzas
+
+Se sigue la numeración de las ampliaciones solicitadas: integración Checkout Pro, comprobantes, imputaciones y webhooks. El cronograma original mantiene su historial. La conexión de cada cuenta y la certificación del circuito recurrente son requisitos de activación, documentados en PAYMENTS.md. Las solicitudes de mandato no se presentan como débitos activos.

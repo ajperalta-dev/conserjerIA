@@ -31,6 +31,7 @@ import {
   X,
 } from "lucide-react";
 import { Brand } from "./brand";
+import {CopilotPanel} from '@/modules/copilot/panel';
 import {
   modules,
   modulePath,
@@ -78,7 +79,8 @@ export function Shell({
           modulePath(id, base) === path ||
           (["unidades", "residentes"].includes(id) &&
             path.startsWith(modulePath(id, base) + "/")),
-      )?.[1] ?? "Inicio";
+      )?.[1] ??
+      (path.startsWith("/dashboard/comunidad") ? "Comunidad" : "Inicio");
   const [collapsed, collapse] = useState(false),
     [panel, setPanel] = useState<Panel>("Buscar módulos"),
     [query, search] = useState(""),
@@ -176,7 +178,11 @@ export function Shell({
           </button>
           <button
             aria-label="Notificaciones"
-            onClick={() => open("Notificaciones")}
+            onClick={() =>
+              base === "/dashboard"
+                ? router.push("/dashboard/comunidad/avisos")
+                : open("Notificaciones")
+            }
           >
             <Bell />
           </button>
@@ -188,6 +194,7 @@ export function Shell({
           >
             <UserRound />
           </button>
+          {base==='/dashboard'&&<CopilotPanel/>}
         </header>
         <main className="workmain">
           <nav className="crumb" aria-label="Ruta">
@@ -198,19 +205,42 @@ export function Shell({
           {children}
         </main>
       </div>
-      <nav className="mobile">
+      <nav className="mobile" aria-label="Navegación móvil">
         <Link href={base}>
           <House />
           Inicio
         </Link>
-        <button onClick={() => open("Buscar módulos")}>
-          <Search />
-          Buscar
-        </button>
-        <button onClick={() => open("Navegación")}>
-          <PanelLeft />
-          Módulos
-        </button>
+        {base === "/dashboard" ? (
+          <>
+            <Link href="/dashboard/expensas">
+              <Receipt />
+              Expensas
+            </Link>
+            <Link href="/dashboard/libro">
+              <Files />
+              Documentos
+            </Link>
+            <Link href="/dashboard/comunidad">
+              <MessagesSquare />
+              Comunidad
+            </Link>
+            <Link href="/cuenta">
+              <UserRound />
+              Perfil
+            </Link>
+          </>
+        ) : (
+          <>
+            <button onClick={() => open("Buscar módulos")}>
+              <Search />
+              Buscar
+            </button>
+            <button onClick={() => open("Navegación")}>
+              <PanelLeft />
+              Módulos
+            </button>
+          </>
+        )}
       </nav>
       <dialog ref={dialog} aria-labelledby="dialog-title">
         <div className="spread">

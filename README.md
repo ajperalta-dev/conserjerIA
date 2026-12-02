@@ -1,4 +1,6 @@
 # ConserjerIA
+
+Comunidad está disponible en `/dashboard/comunidad`: avisos segmentados y programados, consentimientos, asambleas con votaciones auditables, espacios y reservas, y calendario central. Ver [configuración de canales y reglas](COMMUNITY.md). Los envíos externos están deshabilitados por defecto y requieren credenciales autorizadas.
 Administración inteligente de edificios. Primera etapa de la plataforma SaaS para Mendoza, Argentina.
 
 ## Ejecutar
@@ -59,4 +61,20 @@ Abrí Expensas desde el panel. Administración con MFA puede crear categorías y
 
 Confirmá si cada importe es mensual o total del período antes de calcular. El botón de simulación del importe completo permite revisar Pellegrini sin confirmar ni emitir deuda. Una liquidación pasa por borrador, revisión y aprobación antes de publicarse. La cuenta corriente es de la unidad y conserva débitos, créditos y pagos manuales con sus fundamentos.
 
-Los pagos online, la conciliación bancaria y la entrega externa de avisos se integrarán en las etapas correspondientes. Los avisos de publicación ya se muestran en el portal.
+Los avisos de publicación ya se muestran en el portal. La conciliación bancaria y la entrega externa de avisos siguen pendientes.
+
+## Cobranzas
+
+Abrí `/dashboard/cobranzas` para consultar obligaciones, pagos parciales, enlaces individuales, comprobantes privados y solicitudes de pago automático. Administración con MFA puede verificar cobros externos e imputar pagos previos sin volver a acreditarlos. La cuenta corriente se mantiene por unidad.
+
+Checkout Pro requiere configurar la cuenta propia de cada consorcio exclusivamente en el servidor. Los cobros reales están deshabilitados por defecto. El sandbox y el proveedor mock no cancelan deuda real. Consultá [configuración y límites](PAYMENTS.md) antes de habilitar una cuenta. La recurrencia permanece en solicitud: no hay débitos programados hasta completar su circuito específico.
+
+Proveedores, servicios, facturas y vencimientos están en `/dashboard/servicios-y-pagos`. Las facturas aprobadas requieren una aprobación, o dos por encima del límite configurado. El pago se registra tras verificar el canal externo y su comprobante. El pago directo y programado se muestran como pendientes de un proveedor con API autorizada; la API de cobranzas de Mercado Pago no se usa para pagar servicios.
+
+## Operaciones del edificio
+
+`/dashboard/mantenimiento` reúne incidencias, activos, planes preventivos y trabajos. Residentes reportan y consultan sus propias incidencias desde móvil, agregan imágenes/comentarios y confirman la resolución. ADMIN y MAINTENANCE gestionan estados y responsables con MFA. Los certificados privados deben compartirse explícitamente con el personal que los necesita mediante el Libro Digital.
+
+ADMIN registra activos o completa referencias existentes del Libro. Los marcadores de planos enlazan con esa misma ficha; el QR se descarga localmente como SVG y requiere sesión y consorcio autorizado al abrirse. Configurá APP_URL con la dirección pública de despliegue antes de imprimir QR definitivos.
+
+Los planes preventivos generan ejecuciones y recordatorios internos cada hora mediante Supabase Cron. Completá todos los controles y, si corresponde, adjuntá un certificado del activo para avanzar la próxima revisión. Las órdenes y presupuestos se administran en Proveedores y se vinculan a incidencias; su factura permanece en cuentas por pagar, conservando el circuito financiero existente sin nuevos cargos por el vínculo. Los avisos de esta fase son internos; no se envían emails, WhatsApp ni notificaciones push.

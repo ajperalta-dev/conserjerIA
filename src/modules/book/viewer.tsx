@@ -427,6 +427,11 @@ export function BookViewer({
                 <dl key={asset.id}>
                   <dt>{asset.name}</dt>
                   <dd>{asset.details}</dd>
+                  <dd>
+                    <Link href={"/dashboard/mantenimiento/activo/" + asset.id}>
+                      Abrir inventario del activo
+                    </Link>
+                  </dd>
                 </dl>
               ))}
           {editable && (

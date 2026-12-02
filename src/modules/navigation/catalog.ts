@@ -20,6 +20,9 @@ export const modules = [
 export type ModuleId = (typeof modules)[number][0];
 export function modulePath(id: ModuleId, base = "/vista-previa") {
   if (base === "/dashboard") {
+    if (id === "comunicaciones") return base + "/comunidad/avisos";
+    if (id === "asambleas") return base + "/comunidad/asambleas";
+    if (id === "reservas") return base + "/comunidad/reservas";
     if (id === "expensas") return base + "/expensas";
     if (id === "documentacion") return base + "/libro";
     if (id === "consorcios") return base + "/propiedades";

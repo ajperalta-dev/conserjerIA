@@ -1,0 +1,10 @@
+import {vi,it,expect} from 'vitest';
+vi.mock('server-only',()=>({}));
+const state=vi.hoisted(()=>({role:'ADMIN',tables:{supplier_bills:[{id:'one',concept:'Limpieza',period:'2026-01-01',amount_cents:101,supplier_id:'s',category_id:'c',state:'APPROVED'},{id:'two',concept:'Limpieza',period:'2026-01-01',amount_cents:202,supplier_id:'s',category_id:'c',state:'PENDING'}],supplier_categories:[{id:'c',name:'Limpieza'}]} as Record<string,unknown[]>}));
+vi.mock('../../src/modules/identity/context',()=>({requireScope:async()=>({role:state.role,consortium_id:'authorized-scope'})}));
+vi.mock('../../src/integrations/supabase/server',()=>({serverClient:async()=>({from:(name:string)=>{const response={data:state.tables[name]??[],error:null};const query={select:()=>query,eq:()=>query,gte:()=>query,lte:()=>query,neq:()=>query,order:()=>query,limit:async()=>response,then:(resolve:(r:unknown)=>void)=>Promise.resolve(response).then(resolve)};return query;}})}));
+import {executeTool} from '../../src/modules/copilot/tools';
+import {money} from '../../src/modules/finance/engine';
+const args={kind:'simulacion',from:'2026-01-01',to:'2026-01-31',category:'limpieza',supplier_id:null,change_bps:1000};
+it('Consulta financiera suma y simula centavos mediante servicios deterministas',async()=>{const r=await executeTool('financial',args);expect(r.data).toMatchObject({total:money(303n),simulation:{expenses:money(333n)}});});
+it('No habilita finanzas administrativas para residentes',async()=>{state.role='TENANT';try{const r=await executeTool('financial',args);expect(r.data).toMatchObject({unavailable:expect.stringContaining('Sin permiso')});}finally{state.role='ADMIN';}});

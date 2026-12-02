@@ -1,0 +1,50 @@
+.operations {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ops-calendar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+.ops-calendar article {
+  min-height: 100px;
+  border: 1px solid var(--line);
+  padding: 0.5rem;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  min-width: 0;
+}
+@media (max-width: 640px) {
+  .ops-calendar {
+    display: block;
+  }
+  .ops-calendar > strong,
+  .ops-calendar > div:empty {
+    display: none;
+  }
+  .ops-calendar article {
+    min-height: 0;
+    margin-bottom: 0.5rem;
+  }
+}
+.ops-kanban {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(220px, 1fr));
+  gap: 1rem;
+  overflow-x: auto;
+}
+.operations input[type="checkbox"] {
+  width: auto;
+}
+.operations textarea {
+  min-height: 100px;
+}
+@media (max-width: 640px) {
+  .operations .property-form button {
+    width: 100%;
+  }
+  .operations .property-section {
+    padding: 1rem;
+  }
+}

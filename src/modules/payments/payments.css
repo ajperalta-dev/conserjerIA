@@ -1,0 +1,22 @@
+.collections {
+  min-width: 0;
+}
+.collections article {
+  overflow-wrap: anywhere;
+}
+.collections input,
+.collections select {
+  max-width: 100%;
+}
+.collections input[type="checkbox"] {
+  width: auto;
+  margin-right: 0.5rem;
+}
+@media (max-width: 640px) {
+  .collections .property-section {
+    padding: 1rem;
+  }
+  .collections .property-form button {
+    width: 100%;
+  }
+}

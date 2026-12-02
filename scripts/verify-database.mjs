@@ -1,8 +1,17 @@
 import { PGlite } from "@electric-sql/pglite";
+import {btree_gist} from '@electric-sql/pglite/contrib/btree_gist';
 import fs from "node:fs";
-const db = new PGlite();
+import {verifyPayables} from './verify-payables.mjs';
+import {verifyAccounting} from './verify-accounting.mjs';
+import {verifyOperations} from './verify-operations.mjs';
+import {verifyCommunity} from './verify-community.mjs';
+import {verifyAutomations} from './verify-automations.mjs';
+import {verifyDocumentAI} from './verify-document-ai.mjs';
+import {verifyCopilot} from './verify-copilot.mjs';
+import {verifyAIGovernance} from './verify-ai-governance.mjs';
+const db = new PGlite({extensions:{btree_gist}});
 await db.exec(`
- create role authenticated; create role anon;
+ create role authenticated; create role anon; create role service_role bypassrls;
  create schema auth; create schema storage;
  create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz);
  create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
@@ -17,8 +26,11 @@ await db.exec(`
 for (const file of fs
   .readdirSync("supabase/migrations")
   .filter((f) => f.endsWith(".sql"))
+  // PGlite bundled here has no pgvector. RAG migrations are validated against
+  // real PostgreSQL with scripts/verify-knowledge.sql (transaction + rollback).
+  .filter((f) => !/_knowledge_(base|worker|validity)\.sql$/.test(f))
   .sort())
-  await db.exec(fs.readFileSync("supabase/migrations/" + file, "utf8"));
+  {const sql=fs.readFileSync("supabase/migrations/"+file,"utf8");try{await db.exec(sql);}catch(error){console.error(file,error.message,"position",error.position,"internal",error.internalPosition);if(error.position)console.error(sql.slice(Math.max(0,Number(error.position)-100),Number(error.position)+100));await db.close();process.exit(1);}}
 const uid = (n) => "00000000-0000-0000-0000-" + String(n).padStart(12, "0");
 for (let i = 1; i <= 4; i++)
   await db.query("insert into auth.users values($1,$2,now())", [
@@ -626,5 +638,304 @@ assert(
   overlapRejected,
   "Los intereses no se duplican en períodos superpuestos",
 );
+// Provider observations are tested only in this disposable database.
+await asUser(1, "aal2");
+const collection = async (op, p) =>
+  (await db.query("select collection_command($1,$2,$3) id", [demo, op, p]))
+    .rows[0].id;
+const charge = (
+  await db.query(
+    "select id from unit_charges where unit_id=$1 and settlement_id=$2",
+    [a, settlement],
+  )
+).rows[0].id;
+const createIntent = async (live = true) =>
+  collection("intent", {
+    charge_id: charge,
+    amount_cents: "1000",
+    provider: "mercadopago",
+    collector_id: "123",
+    live,
+  });
+let legacyBlocked = false;
+try {
+  await createIntent();
+} catch {
+  legacyBlocked = true;
+}
+assert(
+  legacyBlocked,
+  "Pago manual previo bloquea otra cobranza hasta imputarse",
+);
+await collection("external", {
+  charge_id: charge,
+  amount_cents: "10000",
+  reference: "Imputación del pago manual previo",
+  request_key: uid(991),
+  entry_id: paymentId,
+});
+assert(
+  (
+    await db.query(
+      "select count(*)::int n from account_entries where request_key=$1",
+      [request],
+    )
+  ).rows[0].n === 1,
+  "Imputar pago previo no duplica crédito",
+);
+const intent = await createIntent();
+assert(
+  (await createIntent()) === intent,
+  "Reintento de checkout conserva un único intento",
+);
+const observation = {
+  id: "12345",
+  reference: intent,
+  collectorId: "123",
+  currency: "ARS",
+  cents: "1000",
+  refundedCents: "0",
+  live: true,
+  status: "pending",
+  updatedAt: "2026-12-01T12:00:00Z",
+  event_key: "pending",
+};
+await denied(
+  "select collection_verified('" +
+    demo +
+    "','" +
+    JSON.stringify(observation) +
+    "')",
+);
+async function verified(p, cid = demo) {
+  await db.exec("reset role; set role service_role");
+  return (await db.query("select collection_verified($1,$2) outcome", [cid, p]))
+    .rows[0].outcome;
+}
+assert(
+  (await verified(observation)) === "applied",
+  "Pago pendiente verificable no genera crédito",
+);
+const approved = {
+  ...observation,
+  status: "approved",
+  updatedAt: "2026-12-01T12:01:00Z",
+  event_key: "approved",
+};
+assert(
+  (await verified(approved)) === "applied",
+  "Pago exitoso verificado se aplica",
+);
+assert(
+  (await verified(approved)) === "duplicate",
+  "Webhook duplicado es idempotente",
+);
+await db.exec("reset role");
+assert(
+  (
+    await db.query("select applied_cents from payments where intent_id=$1", [
+      intent,
+    ])
+  ).rows[0].applied_cents === 1000,
+  "Pago parcial imputa exactamente mil centavos",
+);
+assert(
+  (await db.query("select count(*)::int n from payment_allocations")).rows[0]
+    .n === 1,
+  "Webhook duplicado no crea doble cobranza",
+);
+let invalid = 0;
+for (const bad of [
+  { ...approved, cents: "999" },
+  { ...approved, currency: "USD" },
+  { ...approved, collectorId: "other" },
+]) {
+  try {
+    await verified({ ...bad, event_key: "bad" + invalid });
+  } catch {
+    invalid++;
+  }
+}
+assert(
+  invalid === 3,
+  "Se rechazan importe, moneda y cuenta de cobro incorrectos",
+);
+let cross = false;
+try {
+  await verified({ ...approved, event_key: "cross" }, uid(22));
+} catch {
+  cross = true;
+}
+assert(cross, "Evento de otro consorcio no se aplica");
+assert(
+  (await verified({ ...observation, event_key: "old" })) === "stale",
+  "Evento fuera de orden no revierte el pago",
+);
+assert(
+  (await verified({ ...approved, id: "22222", event_key: "double" })) ===
+    "review_duplicate",
+  "Segundo cobro para el mismo intento exige conciliación",
+);
+assert(
+  (await verified({
+    ...approved,
+    status: "rejected",
+    updatedAt: "2026-12-01T12:02:00Z",
+    event_key: "regression",
+  })) === "review_regression",
+  "Rechazo tardío no borra un pago aprobado",
+);
+assert(
+  (await verified({
+    ...approved,
+    status: "refunded",
+    refundedCents: "1000",
+    updatedAt: "2026-12-01T12:03:00Z",
+    event_key: "refund",
+  })) === "applied",
+  "Devolución verificable registra reversión",
+);
+await db.exec("reset role");
+assert(
+  (await db.query("select sum(amount_cents)::int n from payment_allocations"))
+    .rows[0].n === 0,
+  "Devolución conserva el historial y revierte el neto",
+);
+await asUser(1, "aal2");
+const mandate = await collection("mandate", {
+  unit_id: a,
+  amount_cents: "1000",
+  limit_cents: "1200",
+  consent: "Autorización ficticia expresa de importe fijo mensual",
+});
+await collection("cancel_mandate", { id: mandate });
+assert(
+  (await db.query("select state from payment_mandates where id=$1", [mandate]))
+    .rows[0].state === "cancelled",
+  "Solicitud de mandato se cancela sin generar débito",
+);
+await asUser(4, "aal2");
+assert(
+  (await db.query("select * from payment_intents")).rows.length === 0,
+  "Administrador externo no ve cobranzas ajenas",
+);
+await denied(
+  "select collection_command('" +
+    demo +
+    "','external','" +
+    JSON.stringify({
+      charge_id: charge,
+      amount_cents: "1",
+      reference: "fraude",
+      request_key: uid(990),
+    }) +
+    "')",
+);
+await asUser(3);
+assert(
+  (await db.query("select * from payment_intents")).rows.length === 0,
+  "Inquilino no ve checkout de otra persona",
+);
+await denied("update payments set applied_cents=999999");
+await asUser(1, "aal2");
+const sandboxIntent = await createIntent(false);
+const beforeSandbox = (
+  await db.query("select count(*)::int n from account_entries")
+).rows[0].n;
+assert(
+  (await verified({
+    ...approved,
+    id: "33333",
+    reference: sandboxIntent,
+    live: false,
+    event_key: "sandbox",
+  })) === "sandbox",
+  "Sandbox procesa confirmación sin acreditar deuda real",
+);
+await asUser(1, "aal2");
+assert(
+  (await db.query("select count(*)::int n from account_entries")).rows[0].n ===
+    beforeSandbox,
+  "Sandbox no modifica el libro financiero",
+);
+assert(
+  (await verified({
+    ...approved,
+    id: "33333",
+    reference: sandboxIntent,
+    live: false,
+    status: "rejected",
+    updatedAt: "2026-12-01T13:00:00Z",
+    event_key: "rejected",
+  })) === "sandbox",
+  "Pago rechazado no crea créditos",
+);
+await db.exec("reset role");
+const proofId = uid(992),
+  path = demo + "/" + uid(1) + "/" + charge + "/" + proofId;
+await db.query(
+  "insert into storage.objects(id,bucket_id,name) values($1,'payment-proofs',$2)",
+  [proofId, path],
+);
+await asUser(1, "aal2");
+await collection("proof", {
+  id: proofId,
+  charge_id: charge,
+  amount_cents: "1000",
+  object_path: path,
+  reference: "Transferencia ficticia",
+});
+assert(
+  (
+    await db.query(
+      "select * from storage.objects where bucket_id='payment-proofs'",
+    )
+  ).rows.length === 0,
+  "Storage exige auditoría previa para descargar comprobante",
+);
+await db.query("select collection_access($1,'proof',$2)", [demo, proofId]);
+assert(
+  (
+    await db.query(
+      "select * from storage.objects where bucket_id='payment-proofs'",
+    )
+  ).rows.length === 1,
+  "Acceso auditado habilita URL privada del comprobante",
+);
+await collection("reject_proof", { id: proofId });
+assert(
+  (await db.query("select state from payment_proofs where id=$1", [proofId]))
+    .rows[0].state === "rejected",
+  "Rechazar comprobante no imputa un pago",
+);
+await asUser(3);
+assert(
+  (await db.query("select * from payment_proofs")).rows.length === 0,
+  "El comprobante de otra cuenta está aislado",
+);
+await asUser(2);
+const ownBalances = (
+  await db.query("select * from collection_charge_balances($1)", [demo])
+).rows;
+assert(
+  ownBalances.some(
+    (b) => b.charge_id === charge && Number(b.paid_cents) === 10000,
+  ),
+  "El titular ve el importe aplicado por otra cuenta sin acceder a sus datos privados",
+);
+await asUser(4);
+assert(
+  (await db.query("select * from collection_charge_balances($1)", [demo])).rows
+    .length === 0,
+  "El resumen de cobranza no revela unidades de otro consorcio",
+);
+await verifyPayables({db,asUser,assert,denied,uid,cid:demo});
+await verifyAccounting({db,asUser,assert,uid,cid:demo});
+await verifyOperations({db,asUser,assert,uid,cid:demo});
+await verifyCommunity({db,asUser,assert,uid,cid:demo});
+await verifyAutomations({db,asUser,assert,uid,cid:demo});
+await verifyDocumentAI({db,asUser,assert,uid,cid:demo});
+await verifyCopilot({db,asUser,assert,uid,cid:demo});
+await verifyAIGovernance({db,asUser,assert,uid,cid:demo});
 console.log(checks + " PostgreSQL security checks passed.");
 await db.close();
