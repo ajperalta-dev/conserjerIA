@@ -10,6 +10,7 @@ import {
 } from "@/modules/properties/views";
 import { ImportView } from "@/modules/properties/import-view";
 import { propertyWorkspace } from "@/modules/properties/repository";
+import { requirePlanFeature } from "@/modules/saas/access";
 
 export default async function PropertyPage({
   params,
@@ -18,6 +19,7 @@ export default async function PropertyPage({
   params: Promise<{ ruta?: string[] }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  await requirePlanFeature("consortium.manage");
   const { ruta = [] } = await params;
   const filters = await searchParams;
   if (ruta.length > 2) notFound();

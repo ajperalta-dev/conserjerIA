@@ -3,7 +3,7 @@ test("landing, búsqueda, módulo pendiente y tema persistente", async ({
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: "Recorrer la plataforma" }).click();
+  await page.getByRole("link", { name: "Recorrer la demo" }).click();
   await expect(
     page.getByRole("heading", { name: "Inicio", exact: true }),
   ).toBeVisible();

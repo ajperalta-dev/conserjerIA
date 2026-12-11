@@ -23,7 +23,9 @@ npm run e2e
 Playwright inicia el servidor de producción en el puerto 3485. Para usar Edge instalado, definir PLAYWRIGHT_CHANNEL=msedge en el entorno.
 
 ## Guías
-Consultar [arquitectura](ARCHITECTURE.md), [etapas](PLAN.md), [reglas de desarrollo](AGENTS.md) y [avance](PROGRESS.md). Los recursos de marca viven en public/brand. Las versiones exactas están en package.json y package-lock.json.
+Consultar [arquitectura](ARCHITECTURE.md), [etapas](PLAN.md), [reglas de desarrollo](AGENTS.md), [avance](PROGRESS.md), [seguridad](SECURITY.md), [despliegue](DEPLOYMENT.md), [API](docs/API.md) y [revisión legal pendiente](docs/LEGAL_REVIEW.md). Los recursos de marca viven en public/brand. Las versiones exactas están en package.json y package-lock.json.
+
+La plataforma SaaS tiene precios y facturación comercial pendientes de configurar; no se publican tarifas inventadas ni se usa el dinero de los consorcios para facturar el servicio. Ver `SECURITY.md` y `DEPLOYMENT.md` para los bloqueos que deben resolverse antes de producción.
 
 ## Referencias oficiales
 [Instalación de Next.js](https://nextjs.org/docs/app/getting-started/installation) · [shadcn/ui con Next.js](https://ui.shadcn.com/docs/installation/next) · [RLS en Supabase](https://supabase.com/docs/guides/database/postgres/row-level-security).

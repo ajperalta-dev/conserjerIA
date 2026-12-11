@@ -6,6 +6,7 @@ import { serverClient } from '@/integrations/supabase/server';
 import { requireScope } from '@/modules/identity/context';
 import type { ActionResult } from '@/modules/properties/actions';
 import type { Json } from '@/types/database';
+import { assertPlanFeature } from '@/modules/saas/access';
 import { documentKinds,validateExtraction,extractionSchema } from './schema';
 import { OpenAIProvider } from './provider';
 import { extractText } from './extract';
@@ -15,6 +16,7 @@ export async function documentAIAction(_:ActionResult,form:FormData):Promise<Act
  const rpc=db.rpc.bind(db) as unknown as Command;
  let claimed:string|undefined,usage:Json=null;
  try{
+  await assertPlanFeature('ai.manage',scope.consortium_id);
   const {data:auth}=await db.auth.getClaims();if(scope.role!=='ADMIN'||auth?.claims.aal!=='aal2')throw Error('Requiere administrador con MFA.');
   const op=z.enum(['process','approve','reject']).parse(form.get('operation'));
   const kind=z.enum(documentKinds).parse(form.get('kind'));

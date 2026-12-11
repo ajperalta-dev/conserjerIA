@@ -1,10 +1,10 @@
 import Link from 'next/link';
-import { requireScope } from '@/modules/identity/context';
 import { automationClient,type Rule,type Run } from '@/modules/automations/service';
 import { automationAction } from '@/modules/automations/actions';
 import { OperationForm } from '@/modules/properties/forms';
+import { requirePlanFeature } from '@/modules/saas/access';
 export default async function Automations(){
- const scope=await requireScope();
+ const scope=await requirePlanFeature('automation.manage');
  if(scope.role!=='ADMIN')return <p>Acceso exclusivo de administración.</p>;
  const db=await automationClient();
  const [rules,runs]=await Promise.all([db.from('automation_rules').select('*').eq('consortium_id',scope.consortium_id).order('next_at',{ascending:true}).limit(100),db.from('automation_runs').select('*').eq('consortium_id',scope.consortium_id).order('scheduled_at',{ascending:false}).limit(100)]);

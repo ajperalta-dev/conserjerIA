@@ -3191,6 +3191,81 @@ export type Database = {
           },
         ]
       }
+      organization_billing_events: {
+        Row: {
+          actor_id: string | null
+          amount_cents: number | null
+          currency: string
+          details: NonNullable<Json>
+          from_plan: string | null
+          id: string
+          kind: string
+          occurred_at: string
+          organization_id: string
+          provider_reference: string | null
+          subscription_id: string
+          to_plan: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id?: string | null
+          amount_cents?: number | null
+          currency?: string
+          details?: NonNullable<Json>
+          from_plan?: string | null
+          id?: string
+          kind: string
+          occurred_at?: string
+          organization_id: string
+          provider_reference?: string | null
+          subscription_id: string
+          to_plan?: string | null
+        }
+        Update: {
+          actor_id?: string | null
+          amount_cents?: number | null
+          currency?: string
+          details?: NonNullable<Json>
+          from_plan?: string | null
+          id?: string
+          kind?: string
+          occurred_at?: string
+          organization_id?: string
+          provider_reference?: string | null
+          subscription_id?: string
+          to_plan?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "organization_billing_events_from_plan_fkey"
+            columns: ["from_plan"]
+            isOneToOne: false
+            referencedRelation: "saas_plans"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "organization_billing_events_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "organization_billing_events_subscription_id_fkey"
+            columns: ["subscription_id"]
+            isOneToOne: false
+            referencedRelation: "organization_subscriptions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "organization_billing_events_to_plan_fkey"
+            columns: ["to_plan"]
+            isOneToOne: false
+            referencedRelation: "saas_plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       organization_members: {
         Row: {
           created_at: string
@@ -3220,6 +3295,134 @@ export type Database = {
             columns: ["organization_id"]
             isOneToOne: false
             referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      organization_onboarding: {
+        Row: {
+          created_at: string
+          current_step: number
+          organization_id: string
+          skipped_steps: number[]
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          current_step?: number
+          organization_id: string
+          skipped_steps?: number[]
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          current_step?: number
+          organization_id?: string
+          skipped_steps?: number[]
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "organization_onboarding_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: true
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      organization_subscriptions: {
+        Row: {
+          billing_interval: string
+          cancel_at_period_end: boolean
+          canceled_at: string | null
+          created_at: string
+          currency: string
+          current_period_end: string | null
+          current_period_start: string | null
+          id: string
+          organization_id: string
+          pending_plan: string | null
+          pending_requested_at: string | null
+          plan: string
+          price_cents: number | null
+          pricing_mode: string
+          provider: string | null
+          provider_subscription_id: string | null
+          status: string
+          trial_ends_at: string | null
+          trial_started_at: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          billing_interval?: string
+          cancel_at_period_end?: boolean
+          canceled_at?: string | null
+          created_at?: string
+          currency?: string
+          current_period_end?: string | null
+          current_period_start?: string | null
+          id?: string
+          organization_id: string
+          pending_plan?: string | null
+          pending_requested_at?: string | null
+          plan: string
+          price_cents?: number | null
+          pricing_mode: string
+          provider?: string | null
+          provider_subscription_id?: string | null
+          status: string
+          trial_ends_at?: string | null
+          trial_started_at?: string | null
+          updated_at?: string
+        }
+        Update: {
+          billing_interval?: string
+          cancel_at_period_end?: boolean
+          canceled_at?: string | null
+          created_at?: string
+          currency?: string
+          current_period_end?: string | null
+          current_period_start?: string | null
+          id?: string
+          organization_id?: string
+          pending_plan?: string | null
+          pending_requested_at?: string | null
+          plan?: string
+          price_cents?: number | null
+          pricing_mode?: string
+          provider?: string | null
+          provider_subscription_id?: string | null
+          status?: string
+          trial_ends_at?: string | null
+          trial_started_at?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "organization_subscriptions_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: true
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "organization_subscriptions_pending_plan_fkey"
+            columns: ["pending_plan"]
+            isOneToOne: false
+            referencedRelation: "saas_plans"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "organization_subscriptions_plan_fkey"
+            columns: ["plan"]
+            isOneToOne: false
+            referencedRelation: "saas_plans"
             referencedColumns: ["id"]
           },
         ]
@@ -3772,6 +3975,28 @@ export type Database = {
           },
         ]
       }
+      platform_access_events: {
+        Row: {
+          action: string
+          actor_id: string
+          id: string
+          occurred_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_id: string
+          id?: string
+          occurred_at?: string
+        }
+        Update: {
+          action?: string
+          actor_id?: string
+          id?: string
+          occurred_at?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string
@@ -4083,6 +4308,149 @@ export type Database = {
           id?: string
           permission?: string
           role?: Database["public"]["Enums"]["app_role"]
+        }
+        Relationships: []
+      }
+      saas_invoices: {
+        Row: {
+          amount_cents: number
+          created_at: string
+          currency: string
+          id: string
+          issued_at: string | null
+          organization_id: string
+          paid_at: string | null
+          period_end: string
+          period_start: string
+          provider_reference: string | null
+          status: string
+          subscription_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_cents: number
+          created_at?: string
+          currency?: string
+          id?: string
+          issued_at?: string | null
+          organization_id: string
+          paid_at?: string | null
+          period_end: string
+          period_start: string
+          provider_reference?: string | null
+          status: string
+          subscription_id: string
+        }
+        Update: {
+          amount_cents?: number
+          created_at?: string
+          currency?: string
+          id?: string
+          issued_at?: string | null
+          organization_id?: string
+          paid_at?: string | null
+          period_end?: string
+          period_start?: string
+          provider_reference?: string | null
+          status?: string
+          subscription_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "saas_invoices_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "saas_invoices_subscription_id_fkey"
+            columns: ["subscription_id"]
+            isOneToOne: false
+            referencedRelation: "organization_subscriptions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      saas_plan_audits: {
+        Row: {
+          actor_id: string
+          after_state: NonNullable<Json>
+          before_state: NonNullable<Json>
+          id: string
+          occurred_at: string
+          plan: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id: string
+          after_state: NonNullable<Json>
+          before_state: NonNullable<Json>
+          id?: string
+          occurred_at?: string
+          plan: string
+        }
+        Update: {
+          actor_id?: string
+          after_state?: NonNullable<Json>
+          before_state?: NonNullable<Json>
+          id?: string
+          occurred_at?: string
+          plan?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "saas_plan_audits_plan_fkey"
+            columns: ["plan"]
+            isOneToOne: false
+            referencedRelation: "saas_plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      saas_plans: {
+        Row: {
+          active: boolean
+          billing_interval: string
+          currency: string
+          description: string
+          display_name: string
+          features: string[]
+          id: string
+          limits: NonNullable<Json>
+          price_cents: number | null
+          pricing_mode: string
+          trial_days: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          billing_interval?: string
+          currency?: string
+          description: string
+          display_name: string
+          features: string[]
+          id: string
+          limits?: NonNullable<Json>
+          price_cents?: number | null
+          pricing_mode: string
+          trial_days?: number
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          billing_interval?: string
+          currency?: string
+          description?: string
+          display_name?: string
+          features?: string[]
+          id?: string
+          limits?: NonNullable<Json>
+          price_cents?: number | null
+          pricing_mode?: string
+          trial_days?: number
+          updated_at?: string
         }
         Relationships: []
       }
@@ -5283,6 +5651,7 @@ export type Database = {
         Args: { action: string; target: string }
         Returns: boolean
       }
+      is_platform_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       knowledge_claim: { Args: Record<PropertyKey, never>; Returns: Json }
       knowledge_enqueue: {
         Args: {
@@ -5335,12 +5704,17 @@ export type Database = {
         Args: { cid: string; op: string; p: Json }
         Returns: string
       }
+      platform_metrics: { Args: Record<PropertyKey, never>; Returns: Json }
       property_admins: {
         Args: { target: string }
         Returns: {
           display_name: string
           user_id: string
         }[]
+      }
+      saas_can_use: {
+        Args: { requested_consortium: string; requested_feature: string }
+        Returns: boolean
       }
     }
     Enums: {

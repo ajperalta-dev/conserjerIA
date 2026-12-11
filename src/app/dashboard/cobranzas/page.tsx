@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { randomUUID } from "node:crypto";
 import { propertyWorkspace } from "@/modules/properties/repository";
+import { requirePlanFeature } from "@/modules/saas/access";
 import { OperationForm } from "@/modules/properties/forms";
 import { paymentAction } from "@/modules/payments/actions";
 import { configuredAccount } from "@/modules/payments/mercadopago";
@@ -13,8 +14,13 @@ export default async function Collections({
 }: {
   searchParams: Promise<Record<string, string | undefined>>;
 }) {
+  await requirePlanFeature("collections.basic");
   const { scope, client, read, isAdmin } = await propertyWorkspace(),
     filters = await searchParams;
+  const { data: recurringEnabled } = await client.rpc("saas_can_use", {
+    requested_consortium: scope.consortium_id,
+    requested_feature: "collections.recurring",
+  });
   const [
     charges,
     units,
@@ -487,7 +493,7 @@ export default async function Collections({
           habilitación. No se programan débitos. Si la expensa cambia, utilizá
           un enlace individual.
         </p>
-        <OperationForm
+        {recurringEnabled ? <OperationForm
           action={paymentAction}
           hidden={{ operation: "mandate" }}
           submit="Registrar solicitud de autorización"
@@ -515,7 +521,7 @@ export default async function Collections({
             por el importe fijo indicado. Entiendo que todavía no se activa y
             puedo cancelar esta solicitud.
           </label>
-        </OperationForm>
+        </OperationForm> : <p>La solicitud de pago automático requiere el plan Professional o Enterprise. La cancelación de solicitudes previas sigue disponible.</p>}
         {mandates.map((m) => (
           <article key={m.id}>
             <p>

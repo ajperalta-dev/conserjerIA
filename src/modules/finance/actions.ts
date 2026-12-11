@@ -6,6 +6,7 @@ import { requireScope } from "@/modules/identity/context";
 import { cents } from "./engine";
 import type { ActionResult } from "@/modules/properties/actions";
 import type { Json } from "@/types/database";
+import { assertPlanFeature } from "@/modules/saas/access";
 export async function financeAction(
   _: ActionResult,
   form: FormData,
@@ -29,6 +30,7 @@ export async function financeAction(
   if (!operations.includes(operation)) return { error: "Operación inválida." };
   let payload: Record<string, unknown>;
   try {
+    await assertPlanFeature("expenses.manage", scope.consortium_id);
     payload = form.get("payload")
       ? JSON.parse(String(form.get("payload")))
       : Object.fromEntries(form);

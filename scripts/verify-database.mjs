@@ -81,7 +81,30 @@ function assert(ok, label) {
   checks++;
   console.log("PASS " + label);
 }
+assert(
+  (await db.query("select count(*)::int n from organization_subscriptions where organization_id=$1 and plan='STARTER' and status='TRIALING' and trial_ends_at>now()", [uid(11)])).rows[0].n === 1,
+  "Alta de organización inicia prueba Starter con fecha de vencimiento",
+);
 await asUser(1);
+assert(
+  (await db.query("select * from organization_subscriptions")).rows.length === 1,
+  "Administrador consulta la suscripción de su organización",
+);
+assert(
+  (await db.query("select saas_can_use($1,'expenses.manage') allowed", [uid(21)])).rows[0].allowed === true &&
+  (await db.query("select saas_can_use($1,'accounting.manage') allowed", [uid(21)])).rows[0].allowed === false,
+  "Prueba Starter habilita funciones básicas y restringe las profesionales",
+);
+await denied("update organization_subscriptions set status='ACTIVE'");
+const requestChange = await db.query("update organization_subscriptions set pending_plan='PROFESSIONAL',pending_requested_at=now() where organization_id=$1 returning pending_plan", [uid(11)]);
+assert(requestChange.rows[0]?.pending_plan === "PROFESSIONAL", "Administrador solicita cambio sin activar el plan ni cargos");
+await db.query("update organization_subscriptions set pending_plan=null,pending_requested_at=null where organization_id=$1", [uid(11)]);
+await db.query("update organization_onboarding set current_step=2,updated_by=$1 where organization_id=$2", [uid(1), uid(11)]);
+assert(
+  (await db.query("select count(*)::int n from audit_logs where actor_id=$1 and action='onboarding.progress.updated'", [uid(1)])).rows[0].n === 1,
+  "Progreso del onboarding queda auditado",
+);
+await denied("select platform_metrics()");
 assert(
   (await db.query("select * from organizations")).rows.length === 1,
   "Organización autorizada visible",
@@ -92,6 +115,10 @@ assert(
 );
 await asUser(2);
 assert(
+  (await db.query("select * from organization_subscriptions")).rows.length === 0,
+  "Propietario no consulta la suscripción comercial de la organización",
+);
+assert(
   (await db.query("select * from consortiums")).rows.length === 1,
   "Propietario consulta consorcio autorizado",
 );
@@ -100,6 +127,10 @@ assert(
   "Propietario solo consulta su membresía",
 );
 await asUser(3);
+assert(
+  (await db.query("select * from organization_billing_events")).rows.length === 0,
+  "Inquilino no consulta eventos de facturación SaaS",
+);
 assert(
   (await db.query("select * from profiles")).rows.length === 0,
   "Inquilino no consulta perfiles ajenos",
@@ -157,14 +188,20 @@ assert(
   ).rows.length === 1,
   "Administrador con MFA modifica su consorcio",
 );
+await denied("select create_property_consortium('" + uid(11) + "','Segundo consorcio')");
+assert(
+  (await db.query("select count(*)::int n from consortiums where organization_id=$1", [uid(11)])).rows[0].n === 1,
+  "Plan Starter rechaza un segundo consorcio sin alterar datos",
+);
 await db.exec("reset role");
+await db.query("update organization_subscriptions set status='LEGACY' where organization_id in($1,$2)", [uid(11), uid(12)]);
 assert(
   (await db.query("select name from consortiums where id=$1", [uid(22)]))
     .rows[0].name === "Consorcio demo 2",
   "Operaciones rechazadas conservan datos",
 );
 assert(
-  (await db.query("select * from audit_logs")).rows.length === 1,
+  (await db.query("select * from audit_logs where action='consortiums.UPDATE'")).rows.length === 1,
   "Auditoría inmutable de modificación autorizada",
 );
 
@@ -190,6 +227,7 @@ await db.exec("reset role");
 await db.exec(fs.readFileSync("supabase/seeds/pellegrini.sql", "utf8"));
 const demo = "9bca0802-8020-4000-8000-000000000002";
 const demoOrg = "9bca0802-8020-4000-8000-000000000001";
+await db.query("update organization_subscriptions set status='LEGACY' where organization_id=$1", [demoOrg]);
 const fixture = (
   await db.query(
     "select count(*)::int units,count(distinct billing_group_id)::int groups,sum(ownership)::float domain,sum(expenses)::float expenses from units join unit_coefficients on units.id=unit_coefficients.unit_id where units.consortium_id=$1",
@@ -801,6 +839,15 @@ assert(
     .rows[0].n === 0,
   "Devolución conserva el historial y revierte el neto",
 );
+await db.query("update organization_subscriptions set plan='STARTER',pricing_mode='CONSORTIUM',status='ACTIVE' where organization_id=$1", [demoOrg]);
+await asUser(1, "aal2");
+let mandateDenied = false;
+try {
+  await collection("mandate", { unit_id: a, amount_cents: "1000", limit_cents: "1200", consent: "Autorización ficticia expresa de importe fijo mensual" });
+} catch { mandateDenied = true; }
+assert(mandateDenied, "El trigger PostgreSQL bloquea mandatos recurrentes fuera del plan");
+await db.exec("reset role");
+await db.query("update organization_subscriptions set plan='STARTER',pricing_mode='CONSORTIUM',status='LEGACY' where organization_id=$1", [demoOrg]);
 await asUser(1, "aal2");
 const mandate = await collection("mandate", {
   unit_id: a,

@@ -9,6 +9,7 @@ import { validateBookFile } from "@/modules/book/validate-file";
 import { operations, portalUrl, validCbu, validCuit } from "./model";
 import type { Json } from "@/types/database";
 import type { ActionResult } from "@/modules/properties/actions";
+import { assertPlanFeature } from "@/modules/saas/access";
 export async function payableAction(
   _: ActionResult,
   form: FormData,
@@ -16,6 +17,7 @@ export async function payableAction(
   const scope = await requireScope(),
     client = await serverClient();
   try {
+    await assertPlanFeature("suppliers.manage", scope.consortium_id);
     const op = operations.parse(form.get("operation")),
       p: Record<string, Json> = {};
     for (const [key, value] of form) {

@@ -2,7 +2,9 @@ import { propertyWorkspace } from "@/modules/properties/repository";
 import { decimalMoney } from "@/modules/finance/engine";
 import {textPdf} from '@/modules/finance/pdf';
 import * as XLSX from 'xlsx';
+import { requirePlanFeature } from '@/modules/saas/access';
 export async function GET(request:Request) {
+  await requirePlanFeature('accounting.manage');
   const { read } = await propertyWorkspace();
   const [accounts, lines] = await Promise.all([
     read("chart_of_accounts"),

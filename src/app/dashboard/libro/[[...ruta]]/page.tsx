@@ -7,6 +7,7 @@ import { Disclosure, OperationForm } from "@/modules/properties/forms";
 import { saveBook } from "@/modules/book/actions";
 import { bookPath, categories } from "@/modules/book/model";
 import { propertyWorkspace } from "@/modules/properties/repository";
+import { requirePlanFeature } from "@/modules/saas/access";
 import { currentDate } from "@/modules/properties/fields";
 import type { Database } from "@/types/database";
 type Document = Database["public"]["Tables"]["book_documents"]["Row"];
@@ -121,6 +122,7 @@ export default async function BookPage({
   params: Promise<{ ruta?: string[] }>;
   searchParams: Promise<Filters>;
 }) {
+  await requirePlanFeature("documents.manage");
   const [{ ruta = [] }, filters, ws] = await Promise.all([
     params,
     searchParams,

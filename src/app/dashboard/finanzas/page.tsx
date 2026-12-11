@@ -4,8 +4,10 @@ import { propertyWorkspace } from "@/modules/properties/repository";
 import { OperationForm } from "@/modules/properties/forms";
 import { accountingAction } from "@/modules/finance/accounting-actions";
 import { money } from "@/modules/finance/engine";
+import { requirePlanFeature } from "@/modules/saas/access";
 import "@/modules/properties/properties.css";
 export default async function Page() {
+  await requirePlanFeature("accounting.manage");
   const { read, isAdmin } = await propertyWorkspace();
   const [accounts, entries, lines, periods, unitMoves, apMoves] =
     await Promise.all([

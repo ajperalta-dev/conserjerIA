@@ -10,6 +10,7 @@ import type { Json } from "@/types/database";
 import { configuredAccount, MercadoPagoProvider } from "./mercadopago";
 import { paymentService } from "./service";
 import { verifyPayment } from "./process";
+import { assertPlanFeature } from "@/modules/saas/access";
 
 export async function paymentAction(
   _: ActionResult,
@@ -19,6 +20,7 @@ export async function paymentAction(
     client = await serverClient();
   let href: string | undefined;
   try {
+    await assertPlanFeature("collections.basic", scope.consortium_id);
     const op = z
       .enum([
         "checkout",
@@ -30,6 +32,8 @@ export async function paymentAction(
         "sync",
       ])
       .parse(form.get("operation"));
+    if (op === "mandate")
+      await assertPlanFeature("collections.recurring", scope.consortium_id);
     if (op === "sync") {
       const id = z.uuid().parse(form.get("id"));
       const { data: i } = await client

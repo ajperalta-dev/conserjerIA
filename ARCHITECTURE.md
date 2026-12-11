@@ -60,3 +60,24 @@ Los documentos se separan de sus versiones inmutables. book_permissions asigna c
 Los marcadores pertenecen a una versión y página. Las coordenadas normalizadas corresponden al documento sin la rotación de pantalla. Se vinculan a una unidad o ficha de activo del consorcio. La rotación visual transforma su posición sin modificar las coordenadas almacenadas.
 
 DOCX se previsualiza como texto y XLSX como una muestra de la primera hoja. PDF.js renderiza PDF dentro del navegador con un worker incluido en el build. Los datos del expediente se interpretan como texto, con validación de firma y estructura del archivo y límites de tamaño y descompresión.
+
+## SaaS, planes y acceso de plataforma · fase 12
+
+`saas_plans` es el catálogo editable solo por cuentas de plataforma; las tarifas pueden quedar nulas hasta su aprobación. `organization_subscriptions` y sus eventos/facturas pertenecen a la organización administradora, fuera de las cuentas bancarias de los consorcios. El alta inicia un período STARTER configurable; la administración solicita cambios, mientras que la activación, cobro o cancelación efectiva requiere integración de facturación y confirmación de servidor aún no configuradas. Gates de lectura, acciones y triggers PostgreSQL revalidan el plan. Organizaciones existentes sin suscripción explícita conservan modo LEGACY para evitar una pérdida de acceso retroactiva.
+
+`platform_metrics()` es un RPC de servidor de solo métricas agregadas; requiere `private.platform_admins` y registra cada lectura. No permite consultar filas personales o financieras de clientes. Las credenciales de plataforma se asignan por procedimiento operativo fuera del panel. No existe acceso excepcional directo a expedientes de clientes; cualquier mecanismo futuro requiere alcance, vencimiento, justificación, aprobación y auditoría independientes.
+
+El onboarding guarda el paso por organización, los saltos y actor de actualización; la finalización se deduce de registros de dominio existentes, sin duplicar formularios. En la PWA el service worker gestiona notificaciones y navegación, sin cachear HTML, respuestas autenticadas ni contenido financiero. La app muestra conectividad; pagos y mutaciones requieren confirmación del servidor.
+
+```mermaid
+flowchart LR
+  Browser[Browser / PWA] --> Next[Next.js App Router]
+  Next --> Auth[Supabase Auth]
+  Next --> DB[PostgreSQL + RLS]
+  Next --> Store[Private Storage]
+  DB --> Audit[Audited domain events]
+  Next --> Providers[Payment / email / WhatsApp / AI adapters]
+  Providers --> DB
+  Cron[Supabase Cron / authorized scheduler] --> Workers[Server workers]
+  Workers --> DB
+```

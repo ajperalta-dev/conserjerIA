@@ -4,6 +4,7 @@ import { requireScope } from "@/modules/identity/context";
 import { serverClient } from "@/integrations/supabase/server";
 import { parseFields, propertyId, tables, type PropertyTable } from "./fields";
 import { z } from "zod";
+import { assertPlanFeature } from "@/modules/saas/access";
 
 const singleton = ["consortium_details", "property_bank_details"];
 const historyEdits: Partial<Record<PropertyTable, string[]>> = {
@@ -64,6 +65,8 @@ export async function saveProperty(
     };
   }
   const scope = await requireScope();
+  try { await assertPlanFeature("consortium.manage", scope.consortium_id); }
+  catch { return { error: "La suscripción no habilita la gestión de propiedades." }; }
   if (scope.role !== "ADMIN")
     return {
       error: "Solo un administrador de este consorcio puede editar sus datos.",

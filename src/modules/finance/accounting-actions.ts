@@ -6,6 +6,7 @@ import { serverClient } from "@/integrations/supabase/server";
 import { assertBalanced } from "./accounting";
 import type { Json } from "@/types/database";
 import type { ActionResult } from "@/modules/properties/actions";
+import { assertPlanFeature } from "@/modules/saas/access";
 export async function accountingAction(
   _: ActionResult,
   form: FormData,
@@ -13,6 +14,7 @@ export async function accountingAction(
   const scope = await requireScope(),
     db = await serverClient();
   try {
+    await assertPlanFeature("accounting.manage", scope.consortium_id);
     let op = z
       .enum([
         "account",

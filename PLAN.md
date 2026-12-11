@@ -2,6 +2,8 @@
 
 Fase 10 solicitada: Comunidad incorpora comunicaciones, canales con consentimiento, asambleas y votaciones, reservas y calendario central; los canales externos requieren activación y credenciales. No amplía los pendientes contables de la fase 08.
 
+Fase 12 solicitada: cierre SaaS y disponibilidad de producción, con planes configurables, gates por suscripción, métricas agregadas de plataforma, onboarding reanudable, landing, PWA, revisión de seguridad, rendimiento, despliegue y validación integral. La fase no declara lista la producción mientras falten comprobaciones o integraciones críticas.
+
 Fase 09 solicitada: se anticipó Operaciones del edificio, con inventario, incidencias, preventivo, evidencias y enlace de órdenes existentes. Conserva el orden histórico del plan siguiente y no amplía la fase contable pendiente.
 1. **Fundación.** Marca, landing, shell responsive, catálogo y contratos. Cierre con pruebas y compilación.
 2. **Identidad y aislamiento.** Supabase Auth, invitaciones, administración como tenant, membresías, roles y RLS. Probar aislamiento entre dos administraciones.

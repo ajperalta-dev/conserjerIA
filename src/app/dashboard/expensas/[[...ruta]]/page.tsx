@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { propertyWorkspace } from "@/modules/properties/repository";
+import { requirePlanFeature } from "@/modules/saas/access";
 import { OperationForm, Disclosure } from "@/modules/properties/forms";
 import { financeAction } from "@/modules/finance/actions";
 import {
@@ -90,6 +91,7 @@ export default async function FinancePage({
   params: Promise<{ ruta?: string[] }>;
   searchParams: Promise<Record<string, string | undefined>>;
 }) {
+  await requirePlanFeature("expenses.manage");
   const { ruta = [] } = await params;
   const filters = await searchParams;
   if (ruta.length > 2) notFound();

@@ -1,11 +1,11 @@
 import Link from 'next/link';
 import {z} from 'zod';
-import {requireScope} from '@/modules/identity/context';
 import {serverClient} from '@/integrations/supabase/server';
 import {CopilotChat} from '@/modules/copilot/chat';
 import {reminderHorizon} from '@/modules/copilot/context';
+import {requirePlanFeature} from '@/modules/saas/access';
 export default async function AI({searchParams}:{searchParams:Promise<{conversation?:string}>}){
- const scope=await requireScope(),db=await serverClient(),query=await searchParams;
+ const scope=await requirePlanFeature('ai.manage'),db=await serverClient(),query=await searchParams;
  const conversation=query.conversation?z.uuid().parse(query.conversation):undefined;
  const turns=await db.from('copilot_turns').select('conversation_id,question,answer,created_at,state').eq('consortium_id',scope.consortium_id).eq('user_id',scope.userId).order('created_at',{ascending:false}).limit(50);
  const initial=(turns.data??[]).filter(t=>t.conversation_id===conversation&&t.state==='COMPLETED').reverse();

@@ -2,11 +2,13 @@ import {z} from 'zod';
 import {serverClient} from '@/integrations/supabase/server';
 import {requireScope} from '@/modules/identity/context';
 import {converse,CopilotFailure} from '@/modules/copilot/conversation';
+import {assertPlanFeature} from '@/modules/saas/access';
 export async function POST(request:Request){
  if(request.headers.get('origin')!==new URL(request.url).origin)return new Response(null,{status:403});
  const db=await serverClient();if(!(await db.auth.getUser()).data.user)return new Response(null,{status:401});
  const scope=await requireScope();let id:string|undefined;
  try{
+  await assertPlanFeature('ai.manage',scope.consortium_id);
   if(Number(request.headers.get('content-length')??0)>10000)throw Error('Solicitud demasiado extensa.');
   const p=z.object({question:z.string().trim().min(1).max(2000),conversation_id:z.uuid(),request_id:z.uuid(),consent:z.literal(true)}).strict().parse(await request.json());
   const previous=await db.from('copilot_turns').select('question,answer,created_at').eq('consortium_id',scope.consortium_id).eq('user_id',scope.userId).eq('conversation_id',p.conversation_id).eq('state','COMPLETED').order('created_at',{ascending:false}).limit(6);if(previous.error)throw Error('No se pudo consultar la conversación.');

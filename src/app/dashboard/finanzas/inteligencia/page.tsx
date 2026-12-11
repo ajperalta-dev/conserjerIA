@@ -5,9 +5,11 @@ import {anomaly,project,scenario,aging,variationBps,type Observation} from '@/mo
 import {z} from 'zod';
 import {HistoryChart} from '@/modules/finance/history-chart';
 import '@/modules/properties/properties.css';
+import {requirePlanFeature} from '@/modules/saas/access';
 const sum=(values:bigint[])=>values.reduce((a,b)=>a+b,0n);
 export default async function Intelligence({searchParams}:{searchParams:Promise<Record<string,string|undefined>>}){
- const {read,scope}=await propertyWorkspace();
+ const scope=await requirePlanFeature('reports.advanced');
+ const {read}=await propertyWorkspace();
  if(!['ADMIN','ACCOUNTANT'].includes(scope.role))return <p>Analítica financiera restringida a administración y contabilidad.</p>;
  const filters=Object.fromEntries(Object.entries(await searchParams).filter(([,v])=>v!==''));
  const parsed=z.object({from:z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/).optional(),to:z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/).optional(),supplier:z.uuid().optional(),category:z.uuid().optional(),change:z.coerce.number().int().min(-100).max(1000).default(0),collection:z.coerce.number().int().min(0).max(100).default(90),reserve:z.coerce.number().int().min(0).max(100).default(0),threshold:z.coerce.number().int().min(0).max(1000).default(30)}).safeParse(filters);

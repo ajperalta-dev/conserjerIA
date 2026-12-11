@@ -4,6 +4,7 @@ import { Shell } from "@/components/shell";
 import { verifiedSubject } from "@/integrations/supabase/session";
 import { redirect } from "next/navigation";
 import { requireScope } from "@/modules/identity/context";
+import { allowedPlanFeatures } from "@/modules/saas/access";
 export const dynamic = "force-dynamic";
 export default async function Layout({
   children,
@@ -12,8 +13,9 @@ export default async function Layout({
 }) {
   if (!(await verifiedSubject())) redirect("/acceso");
   const scope = await requireScope();
+  const features = await allowedPlanFeatures(scope.consortium_id);
   return (
-    <Shell base="/dashboard" consortiumName={scope.consortiumName}>
+    <Shell base="/dashboard" consortiumName={scope.consortiumName} features={features}>
       {children}
     </Shell>
   );

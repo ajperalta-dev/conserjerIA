@@ -37,6 +37,7 @@ import {
   modulePath,
   searchModules,
 } from "@/modules/navigation/catalog";
+import type { PlanFeature } from "@/modules/saas/plans";
 const icons = [
   LayoutDashboard,
   Building2,
@@ -66,10 +67,12 @@ export function Shell({
   children,
   base = "/vista-previa",
   consortiumName,
+  features,
 }: {
   children: React.ReactNode;
   base?: string;
   consortiumName?: string;
+  features?: readonly PlanFeature[];
 }) {
   const router = useRouter();
   const path = usePathname(),
@@ -88,6 +91,13 @@ export function Shell({
     [toast, notify] = useState("");
   const dialog = useRef<HTMLDialogElement>(null),
     timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const moduleFeature: Partial<Record<(typeof modules)[number][0], PlanFeature>> = {
+    finanzas: "accounting.manage",
+    proveedores: "suppliers.manage",
+    mantenimiento: "maintenance.manage",
+    "inteligencia-artificial": "ai.manage",
+  };
+  const visibleModules = modules.filter(([id]) => !features || !moduleFeature[id] || features.includes(moduleFeature[id]!));
   function open(name: Panel) {
     setPanel(name);
     search("");
@@ -127,11 +137,11 @@ export function Shell({
       <aside>
         <Brand />
         <nav aria-label="Módulos">
-          {modules.map(([id, name, group], i) => {
-            const Icon = icons[i];
+          {visibleModules.map(([id, name, group]) => {
+            const Icon = icons[modules.findIndex((item) => item[0] === id)];
             return (
               <div key={id}>
-                {modules[i - 1]?.[2] !== group && <small>{group}</small>}
+                {visibleModules[visibleModules.findIndex((item) => item[0] === id) - 1]?.[2] !== group && <small>{group}</small>}
                 <Link
                   title={name}
                   aria-label={name}
@@ -261,7 +271,7 @@ export function Shell({
               />
             )}
             <nav className="results">
-              {searchModules(query).map(([id, name]) => (
+              {searchModules(query).filter(([id]) => visibleModules.some((item) => item[0] === id)).map(([id, name]) => (
                 <Link
                   key={id}
                   href={modulePath(id, base)}
@@ -271,7 +281,7 @@ export function Shell({
                   <ChevronRight size={15} />
                 </Link>
               ))}
-              {!searchModules(query).length && <p>Sin resultados.</p>}
+              {!searchModules(query).some(([id]) => visibleModules.some((item) => item[0] === id)) && <p>Sin resultados.</p>}
             </nav>
           </>
         ) : (

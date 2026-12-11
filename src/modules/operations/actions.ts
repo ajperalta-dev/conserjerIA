@@ -8,6 +8,7 @@ import { validateBookFile } from "@/modules/book/validate-file";
 import { cents } from "@/modules/finance/engine";
 import type { Json } from "@/types/database";
 import type { ActionResult } from "@/modules/properties/actions";
+import { assertPlanFeature } from "@/modules/saas/access";
 export async function operationAction(
   _: ActionResult,
   form: FormData,
@@ -15,6 +16,7 @@ export async function operationAction(
   const scope = await requireScope(),
     client = await serverClient();
   try {
+    await assertPlanFeature("maintenance.manage", scope.consortium_id);
     const op = z
       .enum([
         "asset",

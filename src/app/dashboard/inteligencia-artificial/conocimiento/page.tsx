@@ -1,13 +1,13 @@
 import Link from 'next/link';
-import {requireScope} from '@/modules/identity/context';
 import {serverClient} from '@/integrations/supabase/server';
 import {OperationForm} from '@/modules/properties/forms';
 import {selectKnowledge} from '@/modules/knowledge/actions';
 import {OpenAIEmbeddings} from '@/modules/knowledge/embeddings';
 import {contextBudget} from '@/modules/knowledge/chunking';
 import {z} from 'zod';
+import {requirePlanFeature} from '@/modules/saas/access';
 export default async function Knowledge({searchParams}:{searchParams:Promise<Record<string,string|undefined>>}){
- const scope=await requireScope(),db=await serverClient(),filters=await searchParams;
+ const scope=await requirePlanFeature('ai.manage'),db=await serverClient(),filters=await searchParams;
  const admin=scope.role==='ADMIN',model=process.env.KNOWLEDGE_EMBEDDING_MODEL??'';
  const [sources,docs,versions,jobs]=await Promise.all([db.from('knowledge_sources').select('*').eq('consortium_id',scope.consortium_id),db.from('book_documents').select('id,title').eq('consortium_id',scope.consortium_id),db.from('book_versions').select('id,document_id,created_at').eq('consortium_id',scope.consortium_id).order('created_at',{ascending:false}).order('id',{ascending:false}),admin?db.from('indexing_jobs').select('*').eq('consortium_id',scope.consortium_id).order('created_at',{ascending:false}).limit(30):null]);
  let results:Awaited<ReturnType<typeof search>>=[],message='';
