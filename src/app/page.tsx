@@ -45,7 +45,7 @@ export default function Landing() {
         <h1>Administración<br /><em>inteligente</em><br />de edificios<span>.</span></h1>
         <p>Consorcios, finanzas, documentación y comunidad en un único espacio de trabajo.</p>
         <div className="landing-cta"><Link className="primary" href="/vista-previa">Recorrer la demo <ArrowRight size={18} /></Link><Link className="outline" href="/acceso">Ingresar</Link></div>
-        <p className="muted">El acceso privado funciona mediante invitación; no hay registro abierto.</p>
+        <p className="muted">Podés crear una cuenta; para acceder a un consorcio necesitás aceptar una invitación.</p>
       </div><figure><Image priority src="/brand/mendoza.svg" width={900} height={640} alt="Ilustración arquitectónica de un complejo residencial mendocino" /><figcaption><span><i /> Administración residencial</span><span>Mendoza, AR</span></figcaption></figure></section>
       <section id="plataforma" className="areas"><div className="sectionHead"><div><small>PLATAFORMA</small><h2>Todo el edificio, en contexto</h2></div><span className="muted">Información y permisos por consorcio</span></div>
         <div className="grid3">{features.map(({icon: Icon,title,body})=><article className="area" key={title}><span className="iconBox"><Icon /></span><h3>{title}</h3><p>{body}</p></article>)}</div>
