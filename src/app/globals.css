@@ -600,6 +600,33 @@ dialog input {
 .account-form p {
   overflow-wrap: anywhere;
 }
+.auth-help {
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--soft);
+}
+.auth-help p {
+  margin: 6px 0 0;
+  color: var(--muted);
+}
+.demo-sample {
+  display: grid;
+  gap: 16px;
+  margin-top: 34px;
+}
+.demo-note {
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--soft);
+}
+.demo-table-scroll {
+  overflow-x: auto;
+}
+.demo-table-scroll table {
+  min-width: 640px;
+}
 .landing-cta,
 .landing-band,
 .landing-contact,

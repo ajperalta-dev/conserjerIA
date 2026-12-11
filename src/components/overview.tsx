@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import { Building2, House, Users, ArrowUpRight } from "lucide-react";
 import { modules, modulePath } from "@/modules/navigation/catalog";
+import { PellegriniPreview } from "@/modules/demo/pellegrini-preview";
 export default function Overview({
   base = "/vista-previa",
   propertyCounts,
@@ -9,6 +10,7 @@ export default function Overview({
   base?: string;
   propertyCounts?: readonly [number, number, number];
 }) {
+  const counts = propertyCounts ?? (base === "/vista-previa" ? [1, 8, 7] as const : undefined);
   return (
     <>
       <small>ESPACIO DE TRABAJO</small>
@@ -29,10 +31,12 @@ export default function Overview({
             <Card key={String(title)} className="metric">
               <Icon size={22} />
               <h3>{String(title)}</h3>
-              <strong>{propertyCounts?.[index] ?? "—"}</strong>
+              <strong>{counts?.[index] ?? "—"}</strong>
               <p>
-                {propertyCounts
-                  ? "Visibles para tu cuenta"
+                {counts
+                  ? base === "/vista-previa"
+                    ? "Datos de demostración"
+                    : "Visibles para tu cuenta"
                   : "Sin datos vinculados"}
               </p>
             </Card>
@@ -69,6 +73,7 @@ export default function Overview({
           ))}
         </tbody>
       </table>
+      {base === "/vista-previa" && <PellegriniPreview />}
     </>
   );
 }

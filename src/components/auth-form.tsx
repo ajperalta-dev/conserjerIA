@@ -18,6 +18,21 @@ export function AuthForm() {
           minLength={8}
         />
       </label>
+      <label>
+        <span>
+          Repetir contraseña <span className="muted">(solo para crear cuenta)</span>
+        </span>
+        <input
+          name="password_confirmation"
+          type="password"
+          autoComplete="new-password"
+        />
+      </label>
+      <p className="muted">
+        Para crear una cuenta, usá una contraseña de al menos 12 caracteres.
+        Después confirmá tu email. Las cuentas nuevas no reciben acceso a un
+        consorcio hasta aceptar una invitación.
+      </p>
       <button
         className="primary"
         name="mode"
@@ -26,8 +41,19 @@ export function AuthForm() {
       >
         Iniciar sesión
       </button>
+      <button className="outline" name="mode" value="signup" disabled={pending}>
+        Crear cuenta
+      </button>
+      <div className="auth-help">
+        <strong>¿Qué es un magic link?</strong>
+        <p>
+          Es un enlace de un solo uso que llega por email e inicia tu sesión sin
+          contraseña. En ConserjerIA es para cuentas existentes; para registrarte,
+          usá “Crear cuenta”.
+        </p>
+      </div>
       <button className="outline" name="mode" value="magic" disabled={pending}>
-        Recibir magic link
+        Enviarme un magic link
       </button>
       <button
         className="outline"
