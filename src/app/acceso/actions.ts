@@ -67,7 +67,7 @@ export async function authenticate(_: string, form: FormData) {
     return "No se pudo conectar con Supabase. Revisá la configuración del servidor.";
   }
   if (!authenticated) return "No se pudo completar el acceso.";
-  redirect("/seleccionar");
+  redirect("/entrar");
 }
 
 export async function resetPassword(_: string, form: FormData) {
@@ -81,5 +81,5 @@ export async function resetPassword(_: string, form: FormData) {
     const { error } = await client.auth.updateUser({ password: password.data });
     if (error) return "No se pudo cambiar la contraseña. Solicitá un enlace nuevo e intentá con una contraseña diferente.";
   } catch { return "No se pudo conectar. Intentá nuevamente."; }
-  redirect("/seleccionar");
+  redirect("/entrar");
 }

@@ -1,0 +1,10 @@
+import { beforeEach, expect, it, vi } from "vitest";
+import { NextRequest } from "next/server";
+const state = vi.hoisted(() => ({ user: {id:"user"} as {id:string}|null, members: [] as {consortium_id:string}[], consortiums: [] as {id:string}[] }));
+vi.mock("@/integrations/supabase/server", () => ({serverClient:async()=>({auth:{getUser:async()=>({data:{user:state.user}})},from:(table:string)=>{const q={select:()=>q,eq:()=>q,in:()=>q,is:()=>q,then:(resolve:(value:unknown)=>void)=>Promise.resolve({data:table==="consortium_members"?state.members:state.consortiums,error:null}).then(resolve)};return q;}})}));
+import { GET } from "../../src/app/entrar/route";
+beforeEach(()=>{state.user={id:"user"};state.members=[];state.consortiums=[];});
+it("requires login",async()=>{state.user=null;expect((await GET(new NextRequest("https://app.test/entrar"))).headers.get("location")).toBe("https://app.test/acceso");});
+it("never grants a consortium to an unassigned account",async()=>{const r=await GET(new NextRequest("https://app.test/entrar"));expect(r.headers.get("location")).toBe("https://app.test/cuenta");expect(r.cookies.get("consortium")).toBeUndefined();});
+it("enters the single authorized consortium",async()=>{state.members=[{consortium_id:"allowed"}];state.consortiums=[{id:"allowed"}];const r=await GET(new NextRequest("https://app.test/entrar"));expect(r.headers.get("location")).toBe("https://app.test/dashboard");expect(r.cookies.get("consortium")?.value).toBe("allowed");});
+it("ignores a forged consortium cookie",async()=>{state.members=[{consortium_id:"a"},{consortium_id:"b"}];state.consortiums=[{id:"a"},{id:"b"}];const r=await GET(new NextRequest("https://app.test/entrar",{headers:{cookie:"consortium=unauthorized"}}));expect(r.headers.get("location")).toBe("https://app.test/seleccionar");});

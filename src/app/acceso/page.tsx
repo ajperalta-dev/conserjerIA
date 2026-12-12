@@ -5,7 +5,7 @@ import { verifiedSubject } from "@/integrations/supabase/session";
 import { redirect } from "next/navigation";
 import "./access.css";
 export default async function Access({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  if (await verifiedSubject()) redirect("/seleccionar");
+  if (await verifiedSubject()) redirect("/entrar");
   const params = await searchParams;
   return <main className="access-shell">
     <aside className="access-brand-panel"><Brand /><div className="access-pitch"><span className="access-kicker">ADMINISTRACIÓN INTELIGENTE</span><h2>Tu edificio.<br />Todo conectado.</h2><p>Un espacio para administrar, comunicar y cuidar lo que compartimos.</p><div className="access-building" aria-hidden="true"><i /><i /><i /><i /><i /><i /></div></div><span className="access-location">Diseñado para consorcios en Argentina.</span></aside>

@@ -7,7 +7,7 @@ export async function GET(request: NextRequest) {
   if (code) {
     const client = await serverClient();
     const { error } = await client.auth.exchangeCodeForSession(code);
-    if (!error) return NextResponse.redirect(new URL(request.nextUrl.searchParams.get("flow") === "recovery" ? "/acceso/nueva-contrasena" : "/seleccionar", request.url));
+    if (!error) return NextResponse.redirect(new URL(request.nextUrl.searchParams.get("flow") === "recovery" ? "/acceso/nueva-contrasena" : "/entrar", request.url));
   }
   return NextResponse.redirect(
     new URL("/acceso?error=verificacion", request.url),

@@ -27,7 +27,7 @@ export default function CompleteAuthentication() {
         setMessage("No se pudo verificar el enlace. Solicitá uno nuevo.");
         return;
       }
-      window.location.replace(fragment.get("type") === "recovery" || new URLSearchParams(window.location.search).get("flow") === "recovery" ? "/acceso/nueva-contrasena" : "/seleccionar");
+      window.location.replace(fragment.get("type") === "recovery" || new URLSearchParams(window.location.search).get("flow") === "recovery" ? "/acceso/nueva-contrasena" : "/entrar");
     }
     void complete();
   }, []);

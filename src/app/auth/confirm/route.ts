@@ -12,7 +12,7 @@ export async function GET(request: NextRequest) {
   ) {
     const client = await serverClient();
     const { error } = await client.auth.verifyOtp({ token_hash, type });
-    if (!error) return NextResponse.redirect(new URL(type === "recovery" ? "/acceso/nueva-contrasena" : "/seleccionar", request.url));
+    if (!error) return NextResponse.redirect(new URL(type === "recovery" ? "/acceso/nueva-contrasena" : "/entrar", request.url));
   }
   return NextResponse.redirect(
     new URL("/acceso?error=verificacion", request.url),
