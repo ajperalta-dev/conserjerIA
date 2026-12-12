@@ -10,7 +10,7 @@ export default function CompleteAuthentication() {
       const accessToken = fragment.get("access_token");
       const refreshToken = fragment.get("refresh_token");
       // Remove bearer credentials from browser history before any navigation.
-      window.history.replaceState(null, "", window.location.pathname);
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
       if (!accessToken || !refreshToken) {
         setMessage("El enlace es inválido o venció. Solicitá uno nuevo.");
         return;
@@ -27,7 +27,7 @@ export default function CompleteAuthentication() {
         setMessage("No se pudo verificar el enlace. Solicitá uno nuevo.");
         return;
       }
-      window.location.replace("/cuenta");
+      window.location.replace(fragment.get("type") === "recovery" || new URLSearchParams(window.location.search).get("flow") === "recovery" ? "/acceso/nueva-contrasena" : "/seleccionar");
     }
     void complete();
   }, []);

@@ -1,27 +1,19 @@
 import Link from "next/link";
 import { Brand } from "@/components/brand";
 import { AuthForm } from "@/components/auth-form";
-export default async function Access({
-  searchParams,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
+import { verifiedSubject } from "@/integrations/supabase/session";
+import { redirect } from "next/navigation";
+import "./access.css";
+export default async function Access({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  if (await verifiedSubject()) redirect("/seleccionar");
   const params = await searchParams;
-  return (
-    <main className="access-page">
-      <aside className="access-story"><Brand /><div><span className="access-eyebrow">TU EDIFICIO, EN UN SOLO LUGAR</span><h1>Todo en orden.<br />Más cerca de casa.</h1><p>Administración inteligente de edificios, con información clara y acceso seguro a tu consorcio.</p></div><Link href="/vista-previa">Explorar la demo Pellegrini 802</Link></aside>
-      <section className="access-card"><span className="access-eyebrow">CONSERJERIA</span><h2>Tu espacio de administración</h2><p className="muted">Ingresá o creá tu cuenta para empezar.</p>
-      {params.error === "verificacion" && (
-        <p role="alert" className="demo-note">
-          El enlace no se pudo verificar o venció. Volvé a solicitar un magic
-          link o revisá que abriste el email más reciente.
-        </p>
-      )}
+  return <main className="access-shell">
+    <aside className="access-brand-panel"><Brand /><div className="access-pitch"><span className="access-kicker">ADMINISTRACIÓN INTELIGENTE</span><h2>Tu edificio.<br />Todo conectado.</h2><p>Un espacio para administrar, comunicar y cuidar lo que compartimos.</p><div className="access-building" aria-hidden="true"><i /><i /><i /><i /><i /><i /></div></div><span className="access-location">Diseñado para consorcios en Argentina.</span></aside>
+    <section className="access-content"><div className="access-box"><div className="access-mobile-brand"><Brand /></div>
+      {params.error === "verificacion" && <p role="alert" className="access-message">El enlace venció o no pudo verificarse. Solicitá un nuevo correo desde recuperación de contraseña o reenviá la confirmación.</p>}
       <AuthForm />
-      <Link className="outline" href="/vista-previa">
-        Recorrer la vista previa
-      </Link>
-      </section>
-    </main>
-  );
+      <nav className="access-legal" aria-label="Información legal"><Link href="/legal/privacidad">Privacidad</Link><span>·</span><Link href="/legal/terminos">Términos</Link><span>·</span><Link href="/">Volver al inicio</Link></nav>
+    </div></section>
+  </main>;
 }
+export const dynamic = "force-dynamic";

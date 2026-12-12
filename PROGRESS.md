@@ -241,3 +241,5 @@ El advisor aún muestra defensa de contraseñas filtradas deshabilitada, tres RP
 
 Se alinearon los cinco prefijos de migraciones SaaS con los timestamps remotos. Las 40 versiones/nombres locales coinciden con las 40 entradas remotas según Supabase MCP; los cinco SQL no cambiaron y no se ejecutó DDL. Supabase CLI 3.6.0 confirma que compara timestamps, pero el listado remoto falla por IPv6 no disponible; requiere conexión pooler IPv4. La comprobación remota se completó con el historial oficial del proyecto.
 - Acceso: habilitado signup en Supabase alojado; Site URL y callback de Vercel corregidos (antes localhost). Rediseño responsive de acceso. Entrega de correo y registro completo pendientes de prueba con email autorizado.
+
+- Acceso rediseñado: formularios separados, Magic Link retirado, recuperación y reenvío de confirmación, errores claros y sesión verificada. Se admiten contraseñas existentes sin imponer el mínimo de registro. Pruebas focalizadas: 7/7; lint y typecheck aprobados. Build aprobado en carpeta temporal por bloqueo EPERM de .next. Entrega real de correo y acceso con credenciales del usuario aún requieren verificación.
