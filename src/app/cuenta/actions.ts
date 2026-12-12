@@ -2,6 +2,7 @@
 import { serverClient } from "@/integrations/supabase/server";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 export async function saveAccount(_: string, form: FormData) {
   const client = await serverClient();
@@ -78,6 +79,7 @@ export async function acceptInvitation(_: string, form: FormData) {
   const { error } = await client.rpc("accept_invitation", {
     invitation_id: id.data,
   });
+  if (!error) { revalidatePath("/cuenta"); revalidatePath("/seleccionar"); }
   return error
     ? "La invitación no está disponible para esta cuenta."
     : "Invitación aceptada. Ya podés seleccionar el consorcio.";
