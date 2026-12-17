@@ -3,6 +3,7 @@ import "@fontsource-variable/inter";
 import "./globals.css";
 import { PwaRuntime } from "@/components/pwa-runtime";
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.APP_URL || "https://conserjer-ia.vercel.app"),
   title: "ConserjerIA · Administración inteligente de edificios",
   description:
     "Plataforma de administración de consorcios en Mendoza, Argentina.",

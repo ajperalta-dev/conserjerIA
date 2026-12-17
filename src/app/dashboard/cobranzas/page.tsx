@@ -548,3 +548,5 @@ export default async function Collections({
     </div>
   );
 }
+
+export const metadata = { title: "Cobranzas · ConserjerIA" };

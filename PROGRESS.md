@@ -247,3 +247,14 @@ Se alinearon los cinco prefijos de migraciones SaaS con los timestamps remotos. 
 - Cuenta simplificada: perfil y espacio de trabajo primero; contraseña y MFA en secciones desplegables. Eliminados formulario de invitación administrativa y pedido de UUID de la cuenta personal; las invitaciones reales pendientes se aceptan con un botón. Se preserva la invitación contextual desde residentes y RLS.
 
 - Bloqueo de ingreso identificado en producción: sesión válida, cuenta del solicitante sin membresía. Nueva entrada /entrar selecciona automáticamente un único consorcio autorizado o conserva selección válida; no concede permisos. 11 pruebas focalizadas aprobadas. Asignación ADMIN al piloto pendiente de autorización explícita tras rechazo de revisión automática.
+
+- Fase 1 del piloto. Demo ficticia en los 16 módulos y nueva portada pública. Evidencia y pendientes en ESTADO.md y PENDIENTES.md.
+
+- Fase 2 del piloto en validación. Conciliación CSV persistente y rendición preliminar implementadas localmente. Estado detallado y validaciones en ESTADO.md.
+
+- Rendiciones de Fase 2 completadas localmente con aprobación, publicación, instantáneas, exportación y permisos. 104 pruebas unitarias, 279 controles PostgreSQL y build aprobados. Staging diferido por indicación del usuario. Ver ESTADO.md.
+
+- Fase 3. Portal residente móvil integrado y reporte con foto privada en dos etapas. Resultados locales y límites de aceptación registrados en ESTADO.md.
+
+## Fase 4 · Reportes (primer módulo)
+Informes del libro diario con filtros de período de hasta 60 meses, sumas y saldos, resultados mensuales y exportación privada CSV/XLSX/PDF. Solo ADMIN/ACCOUNTANT con función de plan habilitada; membresía verificada, RLS, centavos exactos y exportación de planillas protegida contra fórmulas. 113 pruebas unitarias, 279 comprobaciones PostgreSQL/RLS, ESLint sin errores (una advertencia previa), TypeScript y build aprobados. Playwright quedó incompleto por falta de Chromium y bloqueo del runner/limpieza de OneDrive; se corrigió un selector ambiguo y la aceptación E2E queda pendiente. Implementación local sin despliegue ni staging. El siguiente módulo es Proveedores.

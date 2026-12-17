@@ -1,0 +1,10 @@
+.demo-contact { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+.demo-contact > div a { display: inline-flex; align-items: center; gap: 6px; margin-top: 16px; color: var(--primary); }
+.demo-request, .demo-request label, .demo-request-result { display: grid; gap: 8px; }
+.demo-request { gap: 14px; }
+.demo-request input, .demo-request select, .demo-request textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); background: var(--surface); }
+.demo-request button, .demo-request-result a { justify-self: start; }
+.landing-captures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.landing-captures img { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 12px; }
+.landing-captures figcaption { margin-top: 8px; color: var(--muted); }
+@media (max-width: 760px) { .demo-contact, .landing-captures { grid-template-columns: 1fr; } }

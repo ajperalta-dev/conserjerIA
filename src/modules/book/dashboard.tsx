@@ -1,12 +1,12 @@
 import Link from "next/link";
-import { FinancialKpis, ResidentFinance } from "@/modules/finance/indicators";
+import { ResidentHome } from "@/modules/resident/home";
+import { FinancialKpis } from "@/modules/finance/indicators";
 import { PayableKpis } from "@/modules/payables/indicators";
 import { OperationsSummary } from "@/modules/operations/indicators";
 import { CommunitySummary } from "@/modules/community/indicators";
 import { selectScope } from "@/app/cuenta/actions";
 import {
   propertyWorkspace,
-  type Workspace,
 } from "@/modules/properties/repository";
 import { currentDate, currentPeriod } from "@/modules/properties/fields";
 import { bookPath, categories } from "./model";
@@ -31,11 +31,6 @@ const charts = [
   ["Flujo de caja", "Finanzas"],
   ["Estado de cobranzas", "Cobranzas"],
 ];
-const portalPending = [
-  ["Avisos del edificio", "Comunicaciones"],
-  ["Incidencias propias", "Mantenimiento"],
-  ["Reservas", "Reservas"],
-];
 function kpi(title: string, value: string, caption: string) {
   return (
     <article className="property-section dashboard-kpi" key={title}>
@@ -43,87 +38,6 @@ function kpi(title: string, value: string, caption: string) {
       <strong>{value}</strong>
       <p className="muted">{caption}</p>
     </article>
-  );
-}
-function ReaderPortal({
-  ws,
-  units,
-  docs,
-  contact,
-}: {
-  ws: Workspace;
-  units: { id: string; name: string }[];
-  docs: { id: string; title: string }[];
-  contact?: string;
-}) {
-  return (
-    <div className="resident-panel">
-      <h1>Mi edificio</h1>
-      <p className="muted">{ws.scope.consortiumName}</p>
-      <section className="property-section">
-        <h2>Mi unidad</h2>
-        {units.length ? (
-          units.map((unit) => (
-            <p key={unit.id}>
-              <Link href={"/dashboard/propiedades/unidades/" + unit.id}>
-                {unit.name}
-              </Link>
-            </p>
-          ))
-        ) : (
-          <p>Tu cuenta todavía no tiene una unidad vigente vinculada.</p>
-        )}
-      </section>
-      <section className="property-section">
-        <h2>Documentación autorizada</h2>
-        {docs.length ? (
-          <ul>
-            {docs.map((doc) => (
-              <li key={doc.id}>
-                <Link href={bookPath + "/" + doc.id}>{doc.title}</Link>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p>
-            La administración todavía no compartió documentos con tu cuenta.
-          </p>
-        )}
-        <Link className="outline" href={bookPath}>
-          Abrir Libro Digital
-        </Link>
-      </section>
-      <section className="property-section">
-        <h2>Contacto con administración</h2>
-        <p style={{ whiteSpace: "pre-wrap" }}>
-          {contact ||
-            "La administración todavía no publicó un contacto para este consorcio."}
-        </p>
-      </section>
-      <ResidentFinance />
-      <OperationsSummary />
-      <CommunitySummary />
-      <Link className="outline" href="/dashboard/expensas">
-        Mis expensas y cuenta corriente
-      </Link>
-      <div className="dashboard-grid">
-        {portalPending
-          .filter(
-            ([title]) =>
-              ![
-                "Incidencias propias",
-                "Avisos del edificio",
-                "Reservas",
-              ].includes(title),
-          )
-          .map(([title, module]) => (
-            <section className="property-section dashboard-kpi" key={title}>
-              <h2>{title}</h2>
-              <p className="muted">Pendiente · {module}</p>
-            </section>
-          ))}
-      </div>
-    </div>
   );
 }
 type Filter = Record<string, string | string[] | undefined>;
@@ -152,7 +66,7 @@ export async function Dashboard({ filters }: { filters: Filter }) {
     if (units.error || documents.error)
       throw Error("No se pudo cargar el portal residente.");
     return (
-      <ReaderPortal
+      <ResidentHome
         ws={ws}
         units={units.data}
         docs={documents.data}

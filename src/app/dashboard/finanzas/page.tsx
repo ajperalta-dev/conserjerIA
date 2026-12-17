@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BankImport } from "@/modules/finance/bank-import-form";
 import { randomUUID } from "node:crypto";
 import { propertyWorkspace } from "@/modules/properties/repository";
 import { OperationForm } from "@/modules/properties/forms";
@@ -8,7 +9,10 @@ import { requirePlanFeature } from "@/modules/saas/access";
 import "@/modules/properties/properties.css";
 export default async function Page() {
   await requirePlanFeature("accounting.manage");
-  const { read, isAdmin } = await propertyWorkspace();
+  const { read, isAdmin, client, scope } = await propertyWorkspace();
+  const bankReader = client as unknown as { from(table: "pilot_bank_movements"): { select(columns: string): { eq(column: string, value: string): { order(column: string, options: {ascending: boolean}): {limit(count:number): Promise<{data:{id:string;effective_on:string;bank_reference:string;amount_cents:string;entry_id:string|null}[]|null;error:unknown}>} } } } };
+  const bankResult = await bankReader.from("pilot_bank_movements").select("id,effective_on,bank_reference,amount_cents,entry_id").eq("consortium_id",scope.consortium_id).order("effective_on",{ascending:false}).limit(100);
+
   const [accounts, entries, lines, periods, unitMoves, apMoves] =
     await Promise.all([
       read("chart_of_accounts"),
@@ -27,6 +31,7 @@ export default async function Page() {
   return (
     <>
       <h1>Contabilidad</h1>
+      <Link href="/dashboard/finanzas/rendicion">Rendición de cobranzas y movimientos</Link>
       <Link href="/dashboard/finanzas/inteligencia">Inteligencia financiera</Link>
       <p>
         Libro interno en ARS. Las correcciones se registran por reversión. Los
@@ -238,10 +243,12 @@ export default async function Page() {
           </article>
         ))}
       </section>
-      <p>
-        Conciliación bancaria persistente, importación de extractos, rendiciones
-        publicadas y reportes completos: pendientes de completar en esta fase.
-      </p>
+      <section className="property-section"><h2>Últimos movimientos bancarios</h2>
+      {bankResult.error ? <p role="alert">No se pudo consultar el extracto. Verificá que la migración de conciliación esté aplicada.</p> : !bankResult.data?.length ? <p>Todavía no hay movimientos importados.</p> : <div className="property-table"><table><thead><tr><th>Fecha</th><th>Referencia</th><th>ARS</th><th>Estado</th></tr></thead><tbody>{bankResult.data.map(row=><tr key={row.id}><td>{row.effective_on}</td><td>{row.bank_reference}</td><td>{money(String(row.amount_cents))}</td><td>{row.entry_id?"Conciliado":"Pendiente de identificar"}</td></tr>)}</tbody></table></div>}
+      <p>Se muestran hasta 100 movimientos recientes. Para asociar un pendiente, reimportá su referencia con el pago correcto.</p></section>
+      {isAdmin && <BankImport payments={unitMoves.filter(move=>move.kind==="PAYMENT").map(move=>({id:String(move.id),date:String(move.effective_on),amount:String(move.amount_cents),reference:String(move.reason)}))} />}
     </>
   );
 }
+
+export const metadata = { title: "Finanzas · ConserjerIA" };

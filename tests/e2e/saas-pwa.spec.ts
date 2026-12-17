@@ -2,8 +2,8 @@ import { expect, test } from "@playwright/test";
 
 test("landing SaaS publica límites honestos y borradores legales marcados", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: /administración.*inteligente/i })).toBeVisible();
-  await expect(page.getByText("Precio y modalidad comercial pendientes de configuración.").first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: /expensas claras/i })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Starter" })).toBeVisible();
   await page.getByRole("link", { name: "Privacidad" }).click();
   await expect(page.getByRole("status")).toContainText("Borrador interno — no vigente");
 });

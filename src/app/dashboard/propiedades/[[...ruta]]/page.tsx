@@ -72,3 +72,5 @@ export default async function PropertyPage({
   }
   notFound();
 }
+
+export const metadata = { title: "Propiedades · ConserjerIA" };

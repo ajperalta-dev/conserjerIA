@@ -62,6 +62,14 @@
 - Mantener las reglas de seguridad, exactitud financiera, privacidad, RLS y aislamiento multi-tenant.
 - La eficiencia de tokens nunca debe comprometer la integridad del sistema.
 
+## Trabajo por fases del piloto
+
+- Trabajar una fase o módulo por vez. Hacer búsquedas dirigidas antes de abrir archivos, leer solo lo necesario y releer únicamente si cambió o hay una razón concreta.
+- Durante los cambios, correr solo las pruebas afectadas. Al cerrar la fase, ejecutar la suite completa y las validaciones de cierre.
+- Guardar el avance y la evidencia en ESTADO.md. Registrar en PENDIENTES.md solamente lo que requiera una decisión, dato o acceso del usuario.
+- No pegar código ni diffs en el chat. Limitar cada informe en chat a 15 líneas.
+- Probar el aislamiento entre consorcios. Mantener autorización y validación en el servidor, auditoría y estados de carga y error.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

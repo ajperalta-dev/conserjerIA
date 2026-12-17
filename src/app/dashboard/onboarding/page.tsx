@@ -70,3 +70,5 @@ export default async function OnboardingPage() {
     {!current && <p>La lista de configuración quedó completa según los datos actuales u omisiones registradas.</p>}
   </section>;
 }
+
+export const metadata = { title: "Primeros pasos · ConserjerIA" };

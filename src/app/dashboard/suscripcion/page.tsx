@@ -60,3 +60,5 @@ export default async function SubscriptionPage({ searchParams }: { searchParams:
     <Link href="/dashboard/configuracion">Volver a Configuración</Link>
   </section>;
 }
+
+export const metadata = { title: "Suscripción · ConserjerIA" };

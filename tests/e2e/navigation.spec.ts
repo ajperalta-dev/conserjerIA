@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-test("landing, búsqueda, módulo pendiente y tema persistente", async ({
+test("landing, búsqueda, módulo de muestra y tema persistente", async ({
   page,
 }) => {
   await page.goto("/");
@@ -20,7 +20,7 @@ test("landing, búsqueda, módulo pendiente y tema persistente", async ({
     .getByRole("link", { name: "Documentación" })
     .click();
   await expect(
-    page.getByRole("heading", { name: "Módulo pendiente" }),
+    page.getByRole("heading", { name: "Libro Digital" }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Cambiar tema" }).click();
   const theme = await page.locator("html").getAttribute("data-theme");
@@ -31,13 +31,15 @@ test("navegación móvil y acceso privado cerrado", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/dashboard");
   await expect(page).toHaveURL(/acceso$/);
-  await page.getByRole("link", { name: "Recorrer la vista previa" }).click();
+  await page.getByRole("link", { name: "Explorar demo" }).click();
   await page.getByRole("button", { name: "Módulos", exact: true }).click();
   await page
     .getByRole("dialog")
     .getByRole("link", { name: "Asambleas" })
     .click();
-  await expect(page.getByRole("heading", { name: "Asambleas" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Asambleas", exact: true }),
+  ).toBeVisible();
 });
 
 test("rechaza un enlace de sesión inválido y elimina sus tokens de la URL", async ({

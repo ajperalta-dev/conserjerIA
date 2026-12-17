@@ -24,3 +24,5 @@ export default async function PlanCatalogPage() {
     </article>)}
   </main>;
 }
+
+export const metadata = { title: "Planes de plataforma · ConserjerIA" };

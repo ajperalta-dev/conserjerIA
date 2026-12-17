@@ -29,7 +29,7 @@ export default async function Account() {
     <div className="profile-body"><h1>Mi cuenta</h1><p className="muted">Tu perfil, tu acceso y la seguridad de tu cuenta.</p>
       <section className="profile-panel"><h2>Perfil personal</h2><p className="profile-email">{user.email}</p><AccountForm name={data?.display_name ?? ""} /></section>
       <section className="profile-panel"><h2>Mi espacio de trabajo</h2>
-        {membershipError ? <p>No pudimos consultar tus consorcios. Intentá nuevamente más tarde.</p> : memberships?.length ? <><p>Ya tenés acceso a un consorcio. Elegí tu espacio para comenzar.</p><Link className="primary" href="/entrar">Ingresar a mis consorcios</Link></> : <><p>Tu cuenta está creada. Todavía no tenés un consorcio asignado.</p><p className="muted">Si sos residente, pedile a tu administración que te invite con este email. Si administrás un edificio, la organización necesita habilitar tu acceso.</p><Link href="/vista-previa">Mientras tanto, explorar la demo de Pellegrini 802 →</Link></>}
+        {membershipError ? <p>No pudimos consultar tus consorcios. Intentá nuevamente más tarde.</p> : memberships?.length ? <><p>Ya tenés acceso a un consorcio. Elegí tu espacio para comenzar.</p><Link className="primary" href="/entrar">Ingresar a mis consorcios</Link></> : <><p>Tu cuenta está creada. Todavía no tenés un consorcio asignado.</p><p className="muted">Si sos residente, pedile a tu administración que te invite con este email. Si administrás un edificio, la organización necesita habilitar tu acceso.</p><Link href="/vista-previa">Mientras tanto, explorar la demo →</Link></>}
         {!!invitations?.length && <div className="profile-invitations"><h3>Invitaciones pendientes</h3><p>Te invitaron a participar en un consorcio. Aceptá para habilitar tu acceso.</p>{invitations.map(invitation => <AcceptInvitation key={invitation.id} id={invitation.id} />)}</div>}
       </section>
       <section className="profile-panel"><h2>Seguridad</h2><details><summary>Cambiar contraseña</summary><AccountForm name="" passwordOnly /></details><details><summary>Verificación en dos pasos</summary><p className="muted">Protegé tu cuenta con una aplicación autenticadora. Puede ser obligatoria para operaciones administrativas sensibles.</p><MfaForm /></details></section>
@@ -38,3 +38,5 @@ export default async function Account() {
   </main>;
 }
 export const dynamic = "force-dynamic";
+
+export const metadata = { title: "Mi cuenta · ConserjerIA" };

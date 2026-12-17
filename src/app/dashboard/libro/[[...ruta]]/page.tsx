@@ -519,3 +519,5 @@ export default async function BookPage({
     </>
   );
 }
+
+export const metadata = { title: "Libro Digital · ConserjerIA" };

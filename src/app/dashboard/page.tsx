@@ -6,3 +6,5 @@ export default async function Page({
 }) {
   return <Dashboard filters={await searchParams} />;
 }
+
+export const metadata = { title: "Inicio · ConserjerIA" };

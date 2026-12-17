@@ -17,3 +17,5 @@ export default async function Access({ searchParams }: { searchParams: Promise<R
   </main>;
 }
 export const dynamic = "force-dynamic";
+
+export const metadata = { title: "Ingresar · ConserjerIA" };

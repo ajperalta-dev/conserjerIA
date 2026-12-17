@@ -11,3 +11,5 @@ export default async function Page({
   const [p, filters] = await Promise.all([params, searchParams]);
   return <PayablesView route={p.ruta ?? []} filters={filters} />;
 }
+
+export const metadata = { title: "Servicios y pagos · ConserjerIA" };

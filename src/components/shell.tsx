@@ -293,7 +293,7 @@ export function Shell({
               : panel === "Notificaciones"
                 ? "No hay notificaciones disponibles."
                 : base === "/vista-previa"
-                  ? "Estás viendo datos de demostración del Consorcio Pellegrini 802. No hay datos reales vinculados a esta visita."
+                  ? "Estás viendo datos de demostración. No hay datos reales vinculados a esta visita."
                 : "No hay consorcios vinculados. La selección se habilitará al incorporar membresías."}
           </p>
         )}

@@ -54,3 +54,5 @@ export default async function PlatformOverview() {
     </section>
   </main>;
 }
+
+export const metadata = { title: "Administración de plataforma · ConserjerIA" };

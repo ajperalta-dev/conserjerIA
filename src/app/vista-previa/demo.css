@@ -1,0 +1,10 @@
+.demo-banner { padding: 12px 16px; margin-bottom: 24px; border-radius: 10px; background: var(--soft); }
+.demo-kpis, .demo-directory { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 14px; margin: 20px 0 30px; }
+.demo-kpis article, .demo-directory a, .demo-data { padding: 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.demo-kpis h2 { font-size: 1rem; }
+.demo-kpis strong { display: block; margin: 10px 0; font-size: 1.65rem; }
+.demo-kpis p { color: var(--muted); }
+.demo-directory a { display: flex; justify-content: space-between; gap: 8px; }
+.demo-data { margin: 20px 0; }
+.demo-scroll { overflow-x: auto; margin-top: 12px; }
+.demo-scroll table { min-width: 400px; }

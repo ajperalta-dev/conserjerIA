@@ -142,6 +142,7 @@ export default async function FinancePage({
           por período.
         </p>
         {staff && <Link href={root}>‹ Expensas y presupuestos</Link>}
+        <Link className="outline" href="/dashboard/cobranzas">Pagar o cargar comprobante</Link>
         <form className="property-form" method="get">
           <label>
             Unidad
@@ -757,3 +758,5 @@ function BudgetForm({
     </OperationForm>
   );
 }
+
+export const metadata = { title: "Expensas · ConserjerIA" };

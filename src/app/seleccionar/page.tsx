@@ -79,3 +79,5 @@ export default async function Select() {
   );
 }
 export const dynamic = "force-dynamic";
+
+export const metadata = { title: "Elegir consorcio · ConserjerIA" };

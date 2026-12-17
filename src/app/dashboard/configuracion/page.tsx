@@ -14,3 +14,5 @@ export default async function Configuration() {
     </nav>
   </section>;
 }
+
+export const metadata = { title: "Configuración · ConserjerIA" };
