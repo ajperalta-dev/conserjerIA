@@ -9,11 +9,13 @@ async function enter(page: Page, role: "ADMIN" | "OWNER" | "TENANT") {
   const password = process.env["PELLEGRINI_" + role + "_PASSWORD"];
   test.skip(!email || !password, "Requiere credenciales ficticias locales.");
   await page.goto("/acceso");
+  await page.getByRole("button", { name: "Elegir perfil " + ({ ADMIN: "Administrador", OWNER: "Propietario", TENANT: "Inquilino" }[role]) }).click();
   await page.getByLabel("Email").fill(email!);
   await page.getByLabel("Contraseña").fill(password!);
-  await page.getByRole("button", { name: "Iniciar sesión" }).click();
-  await expect(page).toHaveURL(/seleccionar$/);
-  await page.getByRole("button", { name: "Ingresar al consorcio" }).click();
+  await page.getByRole("button", { name: "Ingresar", exact: true }).click();
+  await expect(page).toHaveURL(/(?:seleccionar|dashboard)/);
+  if (new URL(page.url()).pathname === "/seleccionar")
+    await page.getByRole("button", { name: "Ingresar al consorcio" }).click();
   await expect(page).toHaveURL(/dashboard/);
   await page
     .getByRole("navigation", { name: "Módulos" })

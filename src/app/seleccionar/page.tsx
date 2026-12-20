@@ -5,18 +5,42 @@ import { serverClient } from "@/integrations/supabase/server";
 import { selectScope } from "@/app/cuenta/actions";
 import { redirect } from "next/navigation";
 import Link from "next/link";
-export default async function Select() {
+import {
+  portalProfileLabels,
+  portalProfileRoles,
+  portalProfileSchema,
+} from "@/modules/identity/portal-profile";
+export default async function Select({ searchParams }: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   if (!(await verifiedSubject())) redirect("/acceso");
+  const params = await searchParams;
+  const profileValue = params.perfil;
+  const profile = typeof profileValue === "string"
+    ? portalProfileSchema.safeParse(profileValue)
+    : null;
+  if (profile && !profile.success) redirect("/acceso?error=perfil");
   const client = await serverClient();
   const {
     data: { user },
   } = await client.auth.getUser();
   if (!user) redirect("/acceso");
+  let memberQuery = client
+    .from("consortium_members")
+    .select("consortium_id,role")
+    .eq("user_id", user.id);
+  if (profile?.success)
+    memberQuery = memberQuery.in("role", portalProfileRoles[profile.data]);
+  const { data: memberships } = await memberQuery;
   const { data: orgs } = await client.from("organizations").select("id,name");
-  const { data: consortiums } = await client
-    .from("consortiums")
-    .select("id,organization_id,name")
-    .is("archived_at", null);
+  const consortiumIds = memberships?.map(({ consortium_id }) => consortium_id) ?? [];
+  const { data: consortiums } = profile?.success && consortiumIds.length === 0
+    ? { data: [] }
+    : await client
+      .from("consortiums")
+      .select("id,organization_id,name")
+      .is("archived_at", null)
+      .in("id", consortiumIds);
   const { data: admins } = await client
     .from("organization_members")
     .select("organization_id")
@@ -24,12 +48,13 @@ export default async function Select() {
     .eq("role", "ADMIN");
   return (
     <main className="gate">
-      <h1>Tu espacio de trabajo</h1>
+      <h1>{profile?.success ? `Ingresar como ${portalProfileLabels[profile.data]}` : "Tu espacio de trabajo"}</h1>
       {orgs?.map((org) => (
         <section key={org.id} className="account-form">
           <h2>{org.name}</h2>
           {consortiums?.some((c) => c.organization_id === org.id) ? (
             <form action={selectScope}>
+              {profile?.success && <input type="hidden" name="portal_profile" value={profile.data} />}
               <label>
                 Consorcio
                 <select name="consortium" required>
@@ -47,7 +72,7 @@ export default async function Select() {
           ) : (
             <p>Todavía no hay consorcios para seleccionar.</p>
           )}
-          {admins?.some((a) => a.organization_id === org.id) && (
+          {(!profile || profile.data === "ADMIN") && admins?.some((a) => a.organization_id === org.id) && (
             <Disclosure title="Crear consorcio">
               <OperationForm
                 hidden={{

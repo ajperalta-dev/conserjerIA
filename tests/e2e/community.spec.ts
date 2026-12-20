@@ -7,11 +7,13 @@ async function enter(page: Page) {
     password = process.env.PELLEGRINI_OWNER_PASSWORD;
   test.skip(!email || !password, "Requiere cuenta ficticia local");
   await page.goto("/acceso");
+  await page.getByRole("button", { name: "Elegir perfil Propietario" }).click();
   await page.getByLabel("Email", { exact: true }).fill(email!);
   await page.getByLabel("Contraseña", { exact: true }).fill(password!);
-  await page.getByRole("button", { name: "Iniciar sesión" }).click();
-  await expect(page).toHaveURL(/seleccionar$/, { timeout: 20000 });
-  await page.getByRole("button", { name: "Ingresar al consorcio" }).click();
+  await page.getByRole("button", { name: "Ingresar", exact: true }).click();
+  await expect(page).toHaveURL(/(?:seleccionar|dashboard)/, { timeout: 20000 });
+  if (new URL(page.url()).pathname === "/seleccionar")
+    await page.getByRole("button", { name: "Ingresar al consorcio" }).click();
   await expect(page).toHaveURL(/dashboard$/);
 }
 test("comunidad, actas y adjuntos requieren sesión", async ({ page }) => {

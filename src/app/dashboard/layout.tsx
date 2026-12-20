@@ -15,7 +15,7 @@ export default async function Layout({
   const scope = await requireScope();
   const features = await allowedPlanFeatures(scope.consortium_id);
   return (
-    <Shell base="/dashboard" consortiumName={scope.consortiumName} features={features}>
+    <Shell base="/dashboard" consortiumName={scope.consortiumName} features={features} role={scope.role}>
       {children}
     </Shell>
   );

@@ -4,6 +4,10 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import {
+  portalProfileRoles,
+  portalProfileSchema,
+} from "../../modules/identity/portal-profile";
 export async function saveAccount(_: string, form: FormData) {
   const client = await serverClient();
   const {
@@ -41,18 +45,28 @@ export async function saveAccount(_: string, form: FormData) {
 }
 export async function selectScope(form: FormData) {
   const id = z.uuid().parse(form.get("consortium"));
+  const profileValue = form.get("portal_profile");
+  const profile = profileValue
+    ? portalProfileSchema.safeParse(profileValue)
+    : null;
+  if (profile && !profile.success) redirect("/acceso?error=perfil");
   const client = await serverClient();
   const {
     data: { user },
   } = await client.auth.getUser();
   if (!user) redirect("/acceso");
-  const { data, error } = await client
+  let membershipQuery = client
     .from("consortium_members")
     .select("organization_id,consortium_id,role")
     .eq("consortium_id", id)
-    .eq("user_id", user.id)
-    .single();
-  if (error || !data) throw new Error("Consorcio sin autorización");
+    .eq("user_id", user.id);
+  if (profile?.success)
+    membershipQuery = membershipQuery.in("role", portalProfileRoles[profile.data]);
+  const { data, error } = await membershipQuery.single();
+  if (error || !data) {
+    if (profile?.success) redirect("/acceso?error=perfil");
+    throw new Error("Consorcio sin autorización");
+  }
   const jar = await cookies();
   jar.set("consortium", data.consortium_id, {
     httpOnly: true,

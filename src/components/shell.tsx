@@ -38,6 +38,7 @@ import {
   searchModules,
 } from "@/modules/navigation/catalog";
 import type { PlanFeature } from "@/modules/saas/plans";
+import { modulesForRole, type WorkspaceRole } from "@/modules/navigation/role-access";
 const icons = [
   LayoutDashboard,
   Building2,
@@ -68,11 +69,13 @@ export function Shell({
   base = "/vista-previa",
   consortiumName,
   features,
+  role,
 }: {
   children: React.ReactNode;
   base?: string;
   consortiumName?: string;
   features?: readonly PlanFeature[];
+  role?: WorkspaceRole;
 }) {
   const router = useRouter();
   const path = usePathname(),
@@ -97,7 +100,11 @@ export function Shell({
     mantenimiento: "maintenance.manage",
     "inteligencia-artificial": "ai.manage",
   };
-  const visibleModules = modules.filter(([id]) => !features || !moduleFeature[id] || features.includes(moduleFeature[id]!));
+  const allowedForRole = role ? modulesForRole(role) : null;
+  const visibleModules = modules.filter(([id]) =>
+    (!allowedForRole || allowedForRole.includes(id)) &&
+    (!features || !moduleFeature[id] || features.includes(moduleFeature[id]!)),
+  );
   function open(name: Panel) {
     setPanel(name);
     search("");

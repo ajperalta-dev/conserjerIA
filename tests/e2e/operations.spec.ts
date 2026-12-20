@@ -4,7 +4,7 @@ if(existsSync(".env.pellegrini-demo.local"))process.loadEnvFile(".env.pellegrini
 async function enter(page:Page,role:"OWNER"|"TENANT"){
  const email=process.env["PELLEGRINI_"+role+"_EMAIL"],password=process.env["PELLEGRINI_"+role+"_PASSWORD"];
  test.skip(!email||!password,"Requiere cuentas ficticias locales.");
- await page.goto("/acceso");await page.getByLabel("Email",{exact:true}).fill(email!);await page.getByLabel("Contraseña",{exact:true}).fill(password!);await page.getByRole("button",{name:"Iniciar sesión"}).click();await expect(page).toHaveURL(/seleccionar$/,{timeout:20000});await page.getByRole("button",{name:"Ingresar al consorcio"}).click();await expect(page).toHaveURL(/dashboard$/);
+ await page.goto("/acceso");await page.getByRole("button",{name:"Elegir perfil "+(role==="OWNER"?"Propietario":"Inquilino")}).click();await page.getByLabel("Email",{exact:true}).fill(email!);await page.getByLabel("Contraseña",{exact:true}).fill(password!);await page.getByRole("button",{name:"Ingresar",exact:true}).click();await expect(page).toHaveURL(/(?:seleccionar|dashboard)/,{timeout:20000});if(new URL(page.url()).pathname==="/seleccionar")await page.getByRole("button",{name:"Ingresar al consorcio"}).click();await expect(page).toHaveURL(/dashboard$/);
 }
 test("operaciones y QR requieren sesión",async({page})=>{await page.goto("/dashboard/mantenimiento");await expect(page).toHaveURL(/acceso/);await page.goto("/dashboard/mantenimiento/qr/00000000-0000-0000-0000-000000000001");await expect(page).toHaveURL(/acceso/);});
 test("residente reporta desde móvil y otro residente no accede al reporte",async({page,browser})=>{

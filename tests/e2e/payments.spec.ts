@@ -25,11 +25,13 @@ test("portal móvil distingue la demostración de la cobranza real", async ({
   test.skip(!email || !password, "Requiere la cuenta ficticia local.");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/acceso");
+  await page.getByRole("button", { name: "Elegir perfil Propietario" }).click();
   await page.getByLabel("Email").fill(email!);
   await page.getByLabel("Contraseña").fill(password!);
-  await page.getByRole("button", { name: "Iniciar sesión" }).click();
-  await expect(page).toHaveURL(/seleccionar$/);
-  await page.getByRole("button", { name: "Ingresar al consorcio" }).click();
+  await page.getByRole("button", { name: "Ingresar", exact: true }).click();
+  await expect(page).toHaveURL(/(?:seleccionar|dashboard)/);
+  if (new URL(page.url()).pathname === "/seleccionar")
+    await page.getByRole("button", { name: "Ingresar al consorcio" }).click();
   await page.goto("/dashboard/cobranzas");
   await expect(
     page.getByRole("heading", { name: "Mis pagos", exact: true }),

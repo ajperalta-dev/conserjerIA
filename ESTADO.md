@@ -78,3 +78,8 @@ La navegación móvil privada ya ofrece cinco destinos. Hay pruebas a 375 px y t
 - Los importes se calculan en centavos enteros. El informe representa movimientos contabilizados, no sustituye el registro de facturas, el flujo de caja conciliado ni los comprobantes fiscales.
 - Validación local previa a publicación: 113 pruebas unitarias, 279 comprobaciones PostgreSQL/RLS, ESLint sin errores (una advertencia previa en verify-accounting.mjs), TypeScript y build aprobados. Playwright no se completó: faltaba Chromium y los intentos con Chrome quedaron bloqueados en el runner/limpieza de OneDrive. Se corrigió un selector ambiguo del test móvil; la aceptación E2E sigue pendiente.
 - Fase 4 sigue en curso. Próximo módulo pendiente con brecha de producto identificada: gestión de proveedores; acceso actual deriva a Servicios y pagos. No desplegado ni validado en staging, conforme a la decisión previa.
+
+## Acceso por perfil - 17/12/2026
+- /acceso ya no redirige una sesion valida de forma automatica. La persona elige Administrador, Propietario, Inquilino o Colaborador. Si ya hay sesion, solo aparecen perfiles respaldados por membresias verificadas.
+- authenticate, continueWithProfile, /entrar y /seleccionar validan nuevamente el rol en servidor. Administradores de organizacion y plataforma conservan su ruta autorizada. La seleccion nunca concede permisos.
+- El menu del dashboard se adapta al rol real de la membresia. Pruebas focalizadas: 25 aprobadas. TypeScript y ESLint focalizado aprobados. No desplegado ni probado contra Supabase alojado.
