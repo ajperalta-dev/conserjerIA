@@ -9,3 +9,25 @@
 .access-tabs{display:flex;border-bottom:1px solid var(--line);gap:28px;margin:28px 0}.access-tabs button{padding:12px 0;background:none;border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--muted);font:inherit;font-size:14px;font-weight:550}.access-tabs button[aria-pressed=true]{color:var(--primary);border-bottom-color:var(--primary)}
 .access-form{display:grid;gap:10px;margin-top:28px}.access-form label{font-size:13px;font-weight:600;margin-top:7px}.access-form input{width:100%;min-width:0;height:46px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);font:inherit;font-size:15px;padding:0 13px}.access-form input:focus{outline:2px solid #2563eb;outline-offset:2px}.access-form input::placeholder{color:#94a3b8}.access-password{position:relative}.access-password input{padding-right:48px}.access-password button{position:absolute;right:3px;top:3px;width:40px;height:40px;display:grid;place-items:center;border:0;background:transparent;color:var(--muted);padding:0}.access-hint{font-size:12px;line-height:1.6;color:var(--muted)}
 .access-submit{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:46px;margin-top:12px;border:0;border-radius:9px;background:#2563eb;color:#fff;font:inherit;font-size:14px;font-weight:600}.access-submit:disabled{opacity:.65;cursor:wait}.access-message{padding:12px 14px;border:1px solid var(--line);border-radius:9px;background:var(--soft);font-size:13px;line-height:1.7;overflow-wrap:anywhere}.access-text-button{display:block;background:none;border:0;color:var(--primary);font:inherit;font-size:13px;margin:18px auto 0;padding:8px}.access-demo{margin-top:30px;padding-top:24px;border-top:1px solid var(--line);display:grid;justify-items:center;gap:10px;font-size:13px;color:var(--muted)}.access-demo a{display:flex;align-items:center;gap:8px;color:var(--ink);font-weight:600}.access-legal{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:36px;font-size:11px;color:var(--muted)}.access-spinner{animation:access-spin 1s linear infinite}@keyframes access-spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.access-spinner{animation:none}}@media(max-width:800px){.access-shell{grid-template-columns:1fr}.access-brand-panel{display:none}.access-content{padding:32px 24px;min-height:100svh}.access-mobile-brand{display:block;margin-bottom:48px}.access-box h1{font-size:28px}}
+.access-brand-panel{background:linear-gradient(145deg,#0e1d36,#173d76);gap:24px}
+.access-illustration{width:100%;height:auto;border-radius:20px;margin-top:26px}
+.access-content{padding-block:28px;background:#f8fafc;min-width:0}
+.access-box{max-width:500px;padding:clamp(18px,3vw,36px);background:white;border:1px solid #e0e7f1;border-radius:20px;box-shadow:0 16px 48px #0f23440c;overflow-wrap:anywhere}
+.access-tabs{margin:12px 0 18px}
+.access-choice-label{margin:0}
+.access-choice-label+.access-profiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.access-profile[aria-pressed]{flex-direction:column;justify-content:center;gap:6px;padding:8px 2px;min-width:0}
+.access-profile[aria-pressed] small,.access-choice-mark{display:none}
+.access-profile[aria-pressed] strong{font-size:clamp(11px,2.8vw,13px)}
+.access-profile[aria-pressed=true]{color:#1748bc}
+.access-profile-continue:after{content:"→";margin-left:auto;color:#2563eb}
+.other-profile{background:none;border:none;color:#2459bd;font-size:12px;padding:6px 0;text-align:left}
+.other-profile[aria-pressed=true]{font-weight:700}
+.access-form{margin-top:12px;gap:8px}
+.access-form input{font-size:16px}
+.access-text-button{margin-top:6px}
+.access-demo,.access-legal{margin-top:16px;padding-top:12px}
+.access-mobile-brand{margin-bottom:22px}
+.access-hint a{color:#1d4ed8;text-decoration:underline}
+@media(max-width:800px){.access-content{padding:16px 10px}.access-box{padding:20px 12px}.access-profile[aria-pressed] strong{font-size:clamp(10px,3vw,13px)}}
+@media(max-width:360px){.access-choice-label+.access-profiles{grid-template-columns:1fr}.access-profile[aria-pressed]{flex-direction:row;min-height:44px}}

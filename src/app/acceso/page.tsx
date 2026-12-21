@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Brand } from "@/components/brand";
 import { AuthForm } from "@/components/auth-form";
@@ -36,14 +37,14 @@ export default async function Access({ searchParams }: { searchParams: Promise<R
     }
   }
   return <main className="access-shell">
-    <aside className="access-brand-panel"><Brand /><div className="access-pitch"><span className="access-kicker">ADMINISTRACIÓN INTELIGENTE</span><h2>Tu edificio.<br />Todo conectado.</h2><p>Un espacio para administrar, comunicar y cuidar lo que compartimos.</p><div className="access-building" aria-hidden="true"><i /><i /><i /><i /><i /><i /></div></div><span className="access-location">Diseñado para consorcios en Argentina.</span></aside>
+    <aside className="access-brand-panel"><Brand /><div className="access-pitch"><span className="access-kicker">ADMINISTRACIÓN INTELIGENTE</span><h2>Tu edificio.<br />Todo conectado.</h2><p>Un espacio para administrar, comunicar y cuidar lo que compartimos.</p><Image src="/brand/mendoza.svg" width={900} height={640} alt="" className="access-illustration" /></div><span className="access-location">Diseñado para consorcios en Argentina.</span></aside>
     <section className="access-content"><div className="access-box"><div className="access-mobile-brand"><Brand /></div>
       {params.error === "verificacion" && <p role="alert" className="access-message">El enlace venció o no pudo verificarse. Solicitá un nuevo correo desde recuperación de contraseña o reenviá la confirmación.</p>}
-      {params.error === "perfil" && <p role="alert" className="access-message">Ese perfil no está asignado a tu cuenta. Elegí uno de los perfiles autorizados.</p>}
+      {params.error === "perfil" && profiles.length > 0 && <p role="alert" className="access-message">Ese perfil no está asignado a tu cuenta. Elegí uno de los perfiles autorizados.</p>}
       {params.estado === "contrasena-actualizada" && <p role="status" className="access-message">Tu contraseña se actualizó. Elegí cómo ingresar.</p>}
       {params.estado === "registro-listo" && <p role="status" className="access-message">Tu cuenta está creada. Para acceder a un consorcio, necesitás una invitación o membresía.</p>}
       <AuthForm
-        sessionEmail={user?.email ?? undefined}
+        key={user?.id ?? "guest"} sessionEmail={user?.email ?? undefined}
         availableProfiles={profiles}
         membershipState={membershipState}
       />

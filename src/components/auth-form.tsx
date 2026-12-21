@@ -83,11 +83,11 @@ export function AuthForm({
   const sessionProfiles = availableProfiles ?? [];
 
   if (sessionEmail) return <>
-    <h1>Tu cuenta está activa</h1>
-    <p className="access-description">Sesión iniciada como <strong>{sessionEmail}</strong>. Elegí el perfil autorizado para continuar.</p>
+    <h1>Elegí cómo ingresar</h1>
+    <p className="access-description">Sesión iniciada como <strong>{sessionEmail}</strong>. Seleccioná un perfil para continuar.</p>
     {membershipState === "error" ? <p className="access-message" role="alert">No pudimos verificar tus accesos. Volvé a intentarlo más tarde.</p> : sessionProfiles.length ? <>
       <ProfileChoices profiles={sessionProfiles} />
-      <p className="access-hint access-security-note">La elección organiza tu ingreso. Los permisos efectivos dependen de tu rol verificado en cada consorcio.</p>
+      <p className="access-hint access-security-note">Tus permisos dependen del rol asignado en cada consorcio.</p>
     </> : <>
       <p className="access-message" role="status">Tu cuenta todavía no tiene un consorcio asignado. La administración debe habilitar tu acceso.</p>
       <p className="access-hint"><Link href="/cuenta">Ver el estado de mi cuenta</Link></p>
@@ -101,12 +101,12 @@ export function AuthForm({
     {(mode === "password" || mode === "signup") && <div className="access-tabs" aria-label="Opciones de acceso"><button type="button" aria-pressed={mode === "password"} onClick={() => setMode("password")}>Iniciar sesión</button><button type="button" aria-pressed={mode === "signup"} onClick={() => setMode("signup")}>Crear cuenta</button></div>}
     {mode === "password" && <>
       <p className="access-choice-label">Ingresar como</p>
-      <ProfileChoices profiles={portalProfiles} selected={selectedProfile} onSelect={setSelectedProfile} />
-      <p className="access-hint access-security-note">Tu perfil no cambia tus permisos. Se verifican según las membresías asociadas a tu cuenta.</p>
+      <ProfileChoices profiles={portalProfiles.slice(0,3)} selected={selectedProfile} onSelect={setSelectedProfile} />
+      <button type="button" className="other-profile" aria-pressed={selectedProfile==="COLLABORATOR"} onClick={()=>setSelectedProfile("COLLABORATOR")}>{selectedProfile==="COLLABORATOR" ? "✓ Colaborador seleccionado" : "Acceso para contadores, consejo y mantenimiento"}</button>
     </>}
     <AccessFields key={mode} mode={mode} profile={selectedProfile} />
-    <button className="access-text-button" type="button" onClick={() => setMode(mode === "recovery" || mode === "resend" ? "password" : "recovery")}>{mode === "recovery" || mode === "resend" ? "Volver a iniciar sesión" : "¿Olvidaste tu contraseña?"}</button>
-    {mode !== "resend" && <button className="access-text-button" type="button" onClick={() => setMode("resend")}>Reenviar confirmación de email</button>}
+    {mode !== "signup" && <button className="access-text-button" type="button" onClick={() => setMode(mode === "recovery" || mode === "resend" ? "password" : "recovery")}>{mode === "recovery" || mode === "resend" ? "Volver a iniciar sesión" : "¿Olvidaste tu contraseña?"}</button>}
+    {mode === "password" && <button className="access-text-button" type="button" onClick={() => setMode("resend")}>Reenviar confirmación de email</button>}
     <div className="access-demo"><span>¿Querés conocer la plataforma?</span><Link href="/vista-previa">Explorar demo <ArrowRight size={16} /></Link></div>
   </>;
 }

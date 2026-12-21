@@ -1,4 +1,6 @@
 "use client";
+import { Brand } from "@/components/brand";
+import "../../acceso/access.css";
 import { createBrowserClient } from "@supabase/ssr";
 import { useEffect, useState } from "react";
 
@@ -32,7 +34,7 @@ export default function CompleteAuthentication() {
     void complete();
   }, []);
   return (
-    <main className="gate">
+    <main className="gate access-box" style={{margin:"10vh auto"}}><Brand />
       <h1>Verificación de acceso</h1>
       <p role="status">{message}</p>
       <a className="outline" href="/acceso">
