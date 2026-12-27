@@ -86,3 +86,6 @@ La navegación móvil privada ya ofrece cinco destinos. Hay pruebas a 375 px y t
 
 ## Navegación pública
 Portada, acceso, recuperación, demo y legales conectados. Chrome local a 390 y 1366 px, 23 pruebas de acceso, TypeScript y lint focalizado aprobados. Sin cambios al panel privado.
+
+## Navegación y panel
+Selector único en la cabecera, filtros restablecibles, vencimientos históricos y pendientes agrupados. Menú móvil de gestión y búsqueda con Enter. 13 pruebas focalizadas, TypeScript, lint y demo local en Chrome a 375 y 1366 px aprobados. Panel autenticado sin prueba alojada.

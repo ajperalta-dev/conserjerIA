@@ -1,12 +1,19 @@
 import { describe, it, expect } from "vitest";
 import {
   modules,
-  modulePath,
+  activeModule, modulePath,
   searchModules,
 } from "../../src/modules/navigation/catalog";
 import { listConsorcios } from "../../src/modules/consorcios/domain";
 import { formatMoney } from "../../src/lib/region";
 describe("Base de la plataforma", () => {
+  it("identifica el módulo más específico en fichas y subrutas", () => {
+    for (const [id] of modules)
+      expect(activeModule(modulePath(id, "/dashboard"), "/dashboard")?.[0]).toBe(id);
+    expect(activeModule("/dashboard/servicios-y-pagos/proveedores/123", "/dashboard")?.[0]).toBe("proveedores");
+    expect(activeModule("/dashboard/propiedades/unidades/123", "/dashboard")?.[0]).toBe("unidades");
+    expect(activeModule("/dashboard/libro-falso", "/dashboard")).toBeUndefined();
+  });
   it("publica 17 rutas únicas", () =>
     expect(new Set(modules.map(([id]) => modulePath(id))).size).toBe(17));
   it("encuentra módulos sin tildes", () =>

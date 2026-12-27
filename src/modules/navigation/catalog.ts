@@ -20,6 +20,7 @@ export const modules = [
 export type ModuleId = (typeof modules)[number][0];
 export function modulePath(id: ModuleId, base = "/vista-previa") {
   if (base === "/dashboard") {
+    if (id === "proveedores") return base + "/servicios-y-pagos/proveedores";
     if (id === "comunicaciones") return base + "/comunidad/avisos";
     if (id === "asambleas") return base + "/comunidad/asambleas";
     if (id === "reservas") return base + "/comunidad/reservas";
@@ -41,4 +42,11 @@ export function searchModules(query: string) {
   return modules.filter(([, name]) =>
     normalize(name).includes(normalize(query)),
   );
+}
+
+export function activeModule(path: string, base: string) {
+  return modules.filter(([id]) => {
+    const target = modulePath(id, base);
+    return path === target || (id !== "inicio" && path.startsWith(target + "/"));
+  }).sort(([a],[b]) => modulePath(b,base).length - modulePath(a,base).length)[0];
 }

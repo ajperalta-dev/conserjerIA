@@ -723,3 +723,13 @@ footer nav { display: flex; gap: 18px; font-size: 13px; }
 .gate > form .outline {
   margin: 20px auto;
 }
+.workspace .toolbar a,.workspace-name{display:flex;align-items:center;gap:6px;padding:7px;border-radius:7px;min-height:38px}
+.workspace .toolbar a:hover{background:var(--soft)}
+.workspace-name{min-width:0;font-weight:600;font-size:14px}
+.workspace-name svg{flex-shrink:0}
+.workspace-name span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:780px){
+  .workspace .toolbar>a[aria-label="Perfil"]{display:none}
+  .workspace .mobile{padding-bottom:calc(9px + env(safe-area-inset-bottom));z-index:5}
+  .workspace .mobile>*{min-height:44px;flex:1;align-content:center}
+}

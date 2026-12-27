@@ -27,10 +27,10 @@ test("dashboard real y expediente piloto sin archivos inventados", async ({
     page.getByRole("heading", { name: "Tasa de ocupación" }),
   ).toBeVisible();
   await page
-    .getByText("Evolución mensual de ingresos y egresos", { exact: true })
+    .getByText("Indicadores pendientes", { exact: true })
     .click();
   await expect(
-    page.getByText("Pendiente de datos de Finanzas.").first(),
+    page.getByText(/Todavía no se muestran los ingresos mensuales/).first(),
   ).toBeVisible();
   await page.goto("/dashboard/libro");
   await expect(

@@ -1,36 +1,16 @@
+import { documentExpiryStart } from "./expiry";
 import Link from "next/link";
 import { ResidentHome } from "@/modules/resident/home";
 import { FinancialKpis } from "@/modules/finance/indicators";
 import { PayableKpis } from "@/modules/payables/indicators";
 import { OperationsSummary } from "@/modules/operations/indicators";
 import { CommunitySummary } from "@/modules/community/indicators";
-import { selectScope } from "@/app/cuenta/actions";
 import {
   propertyWorkspace,
 } from "@/modules/properties/repository";
 import { currentDate, currentPeriod } from "@/modules/properties/fields";
 import { bookPath, categories } from "./model";
 const residents = ["OWNER", "TENANT"];
-const pending = [
-  ["Expensas emitidas", "Expensas"],
-  ["Expensas cobradas", "Cobranzas"],
-  ["Expensas pendientes", "Cobranzas"],
-  ["Morosidad", "Cobranzas"],
-  ["Ingresos mensuales", "Finanzas"],
-  ["Egresos mensuales", "Finanzas"],
-  ["Saldo bancario conciliado", "Finanzas"],
-  ["Fondo de reserva", "Finanzas"],
-  ["Servicios pendientes de pago", "Servicios y pagos"],
-  ["Incidencias abiertas", "Mantenimiento"],
-];
-const charts = [
-  ["Evolución mensual de ingresos y egresos", "Finanzas"],
-  ["Distribución de gastos por categoría", "Expensas"],
-  ["Presupuesto versus gastos reales", "Finanzas"],
-  ["Evolución de la morosidad", "Cobranzas"],
-  ["Flujo de caja", "Finanzas"],
-  ["Estado de cobranzas", "Cobranzas"],
-];
 function kpi(title: string, value: string, caption: string) {
   return (
     <article className="property-section dashboard-kpi" key={title}>
@@ -98,7 +78,7 @@ export async function Dashboard({ filters }: { filters: Filter }) {
     await Promise.all([
       client
         .from("consortiums")
-        .select("id,name")
+        .select("id")
         .is("archived_at", null)
         .order("name"),
       read("units"),
@@ -147,12 +127,14 @@ export async function Dashboard({ filters }: { filters: Filter }) {
   const relevantDocs = docs.data.filter(
     (doc) => !category || category === doc.category,
   );
+  const historical = period < today.slice(0, 7);
+  const dueTitle = historical ? "Vencimientos documentales del mes" : "Próximos vencimientos documentales";
+  const expiryStart = documentExpiryStart(period, today);
   const expiry = relevantDocs
     .filter(
       (doc) =>
         doc.expires_on &&
-        doc.expires_on >= today &&
-        doc.expires_on >= start &&
+        doc.expires_on >= expiryStart &&
         doc.expires_on < next,
     )
     .sort((a, b) => a.expires_on!.localeCompare(b.expires_on!));
@@ -200,22 +182,7 @@ export async function Dashboard({ filters }: { filters: Filter }) {
   return (
     <>
       <h1>Dashboard administrativo</h1>
-      <p className="muted">{scope.consortiumName}</p>
-      <div className="property-section property-fields">
-        <form action={selectScope} className="property-form">
-          <label>
-            Consorcio
-            <select name="consortium" defaultValue={cid}>
-              {consortia.data.map((row) => (
-                <option key={row.id} value={row.id}>
-                  {row.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <button className="outline">Cambiar consorcio</button>
-        </form>
-        <form method="get" className="property-form">
+      <form method="get" className="property-section property-fields dashboard-filters" key={[period,category,activity].join("/")}>
           <label>
             Período
             <input
@@ -244,9 +211,11 @@ export async function Dashboard({ filters }: { filters: Filter }) {
               <option value="accesos">Accesos</option>
             </select>
           </label>
-          <button className="outline">Aplicar filtros</button>
-        </form>
-      </div>
+          <div className="dashboard-filter-actions">
+            <button className="primary">Aplicar filtros</button>
+            {(historical || category || activity) && <Link href="/dashboard">Restablecer</Link>}
+          </div>
+      </form>
       <div className="dashboard-grid">
         {kpi(
           "Consorcios administrados",
@@ -266,37 +235,24 @@ export async function Dashboard({ filters }: { filters: Filter }) {
             : "Disponible para administración",
         )}
         {kpi(
-          "Próximos vencimientos",
+          dueTitle,
           String(expiry.length),
-          "Vencimientos documentales del período · expensas pendientes",
+          historical ? "Documentos con vencimiento en el período" : "Desde hoy hasta fin de mes",
         )}
         <FinancialKpis period={period} />
         <PayableKpis period={period} />
         <OperationsSummary />
         <CommunitySummary />
-        {pending
-          .filter(
-            ([title]) =>
-              ![
-                "Expensas emitidas",
-                "Expensas cobradas",
-                "Expensas pendientes",
-                "Morosidad",
-                "Servicios pendientes de pago",
-                "Egresos mensuales",
-                "Incidencias abiertas",
-              ].includes(title),
-          )
-          .map(([title, module]) => kpi(title, "—", "Pendiente · " + module))}
+
       </div>
       <section className="property-section">
-        <h2>Próximos vencimientos documentales</h2>
+        <h2>{dueTitle}</h2>
         {expiry.length ? (
           <ul>
             {expiry.map((doc) => (
               <li key={doc.id}>
                 <Link href={bookPath + "/" + doc.id}>
-                  {doc.title} · {doc.expires_on}
+                  {doc.title} · {doc.expires_on?.split("-").reverse().join("/")}
                 </Link>
               </li>
             ))}
@@ -305,20 +261,10 @@ export async function Dashboard({ filters }: { filters: Filter }) {
           <p>Sin vencimientos documentales para estos filtros.</p>
         )}
       </section>
-      <section>
-        <h2>Visualizaciones</h2>
-        <div className="dashboard-grid">
-          {charts.map(([name, module]) => (
-            <details
-              className="property-section dashboard-kpi dashboard-chart"
-              key={name}
-            >
-              <summary>{name}</summary>
-              <p className="muted">Pendiente de datos de {module}.</p>
-            </details>
-          ))}
-        </div>
-      </section>
+      <details className="property-section">
+        <summary>Indicadores pendientes</summary>
+        <p className="muted">Todavía no se muestran los ingresos mensuales, el saldo conciliado, el fondo de reserva ni los gráficos financieros en este panel.</p>
+      </details>
       <section className="property-section">
         <h2>Actividad reciente</h2>
         {recent.length ? (

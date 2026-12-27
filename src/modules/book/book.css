@@ -110,3 +110,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+.dashboard-filters{align-items:end}
+.dashboard-filter-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px;font-size:14px}
+.dashboard-filter-actions .primary{padding:10px 16px}
+.dashboard-filter-actions a{text-decoration:underline}

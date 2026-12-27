@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter, usePathname } from "next/navigation";
+import { usePathname } from "next/navigation";
 import {
   LayoutDashboard,
   Building2,
@@ -35,7 +35,7 @@ import {CopilotPanel} from '@/modules/copilot/panel';
 import {
   modules,
   modulePath,
-  searchModules,
+  searchModules, activeModule,
 } from "@/modules/navigation/catalog";
 import type { PlanFeature } from "@/modules/saas/plans";
 import { modulesForRole, type WorkspaceRole } from "@/modules/navigation/role-access";
@@ -58,12 +58,7 @@ const icons = [
   FileChartColumn,
   Settings,
 ];
-type Panel =
-  | "Buscar módulos"
-  | "Consorcios disponibles"
-  | "Notificaciones"
-  | "Perfil"
-  | "Navegación";
+type Panel = "Buscar módulos" | "Navegación";
 export function Shell({
   children,
   base = "/vista-previa",
@@ -77,16 +72,11 @@ export function Shell({
   features?: readonly PlanFeature[];
   role?: WorkspaceRole;
 }) {
-  const router = useRouter();
-  const path = usePathname(),
-    current =
-      modules.find(
-        ([id]) =>
-          modulePath(id, base) === path ||
-          (["unidades", "residentes"].includes(id) &&
-            path.startsWith(modulePath(id, base) + "/")),
-      )?.[1] ??
-      (path.startsWith("/dashboard/comunidad") ? "Comunidad" : "Inicio");
+  const path = usePathname();
+  const current = activeModule(path, base)?.[1] ??
+    (path.startsWith("/dashboard/comunidad") ? "Comunidad" :
+    path.startsWith("/dashboard/suscripcion") ? "Plan y facturación" :
+    path.startsWith("/dashboard/onboarding") ? "Configuración inicial" : "Inicio");
   const [collapsed, collapse] = useState(false),
     [panel, setPanel] = useState<Panel>("Buscar módulos"),
     [query, search] = useState(""),
@@ -105,6 +95,8 @@ export function Shell({
     (!allowedForRole || allowedForRole.includes(id)) &&
     (!features || !moduleFeature[id] || features.includes(moduleFeature[id]!)),
   );
+  const results = searchModules(query).filter(([id]) => visibleModules.some(item => item[0] === id));
+  const isDemo = base === "/vista-previa";
   function open(name: Panel) {
     setPanel(name);
     search("");
@@ -172,16 +164,10 @@ export function Shell({
           >
             <PanelLeft />
           </button>
-          <button
-            onClick={() =>
-              base === "/dashboard"
-                ? router.push("/seleccionar")
-                : open("Consorcios disponibles")
-            }
-          >
-            <Building2 /> {consortiumName ?? "Sin consorcio"}{" "}
-            <ChevronDown size={14} />
-          </button>
+          {isDemo ? <span className="workspace-name"><Building2/><span>{consortiumName}</span></span> :
+            <Link className="workspace-name" aria-label={`Cambiar consorcio. Actual: ${consortiumName}`} href="/seleccionar">
+              <Building2/><span>{consortiumName}</span><ChevronDown size={14}/>
+            </Link>}
           <div className="grow" />
           <button
             aria-label="Buscar módulos"
@@ -193,25 +179,11 @@ export function Shell({
           <button aria-label="Cambiar tema" onClick={toggle}>
             {theme === "dark" ? <Sun /> : <Moon />}
           </button>
-          <button
-            aria-label="Notificaciones"
-            onClick={() =>
-              base === "/dashboard"
-                ? router.push("/dashboard/comunidad/avisos")
-                : open("Notificaciones")
-            }
-          >
-            <Bell />
-          </button>
-          <button
-            aria-label="Perfil"
-            onClick={() =>
-              base === "/dashboard" ? router.push("/cuenta") : open("Perfil")
-            }
-          >
-            <UserRound />
-          </button>
-          {base==='/dashboard'&&<CopilotPanel/>}
+          {!isDemo && <>
+            <Link aria-label="Avisos" href="/dashboard/comunidad/avisos"><Bell /></Link>
+            <Link aria-label="Perfil" href="/cuenta"><UserRound /></Link>
+            {features?.includes("ai.manage") && <CopilotPanel/>}
+          </>}
         </header>
         <main className="workmain">
           <nav className="crumb" aria-label="Ruta">
@@ -229,14 +201,12 @@ export function Shell({
         </Link>
         {base === "/dashboard" ? (
           <>
-            <Link href="/dashboard/expensas">
-              <Receipt />
-              Expensas
-            </Link>
-            <Link href="/dashboard/libro">
-              <Files />
-              Documentos
-            </Link>
+            {visibleModules.some(([id]) => id === "expensas") ?
+              <Link href="/dashboard/expensas"><Receipt />Expensas</Link> :
+              <Link href="/dashboard/libro"><Files/>Documentos</Link>}
+            {role === "OWNER" || role === "TENANT" ?
+              <Link href="/dashboard/libro"><Files />Documentos</Link> :
+              <button onClick={() => open("Navegación")}><PanelLeft/>Módulos</button>}
             <Link href="/dashboard/comunidad">
               <MessagesSquare />
               Comunidad
@@ -266,44 +236,22 @@ export function Shell({
             <X />
           </button>
         </div>
-        {panel === "Buscar módulos" || panel === "Navegación" ? (
-          <>
-            {panel === "Buscar módulos" && (
-              <input
-                aria-label="Nombre del módulo"
-                autoFocus
-                placeholder="Buscar por nombre…"
-                value={query}
-                onChange={(e) => search(e.target.value)}
-              />
-            )}
-            <nav className="results">
-              {searchModules(query).filter(([id]) => visibleModules.some((item) => item[0] === id)).map(([id, name]) => (
-                <Link
-                  key={id}
-                  href={modulePath(id, base)}
-                  onClick={() => dialog.current?.close()}
-                >
-                  {name}
-                  <ChevronRight size={15} />
-                </Link>
-              ))}
-              {!searchModules(query).some(([id]) => visibleModules.some((item) => item[0] === id)) && <p>Sin resultados.</p>}
-            </nav>
-          </>
-        ) : (
-          <p>
-            {panel === "Perfil"
-              ? base === "/dashboard"
-                ? "Sesión verificada. La gestión del perfil está pendiente."
-                : "Visitante de la vista previa. El acceso con cuenta está pendiente."
-              : panel === "Notificaciones"
-                ? "No hay notificaciones disponibles."
-                : base === "/vista-previa"
-                  ? "Estás viendo datos de demostración. No hay datos reales vinculados a esta visita."
-                : "No hay consorcios vinculados. La selección se habilitará al incorporar membresías."}
-          </p>
+        {panel === "Buscar módulos" && (
+          <input aria-label="Nombre del módulo" autoFocus placeholder="Buscar por nombre…"
+            value={query} onChange={(e) => search(e.target.value)}
+            onKeyDown={e => {
+              if (e.key === "Enter" && !e.nativeEvent.isComposing)
+                dialog.current?.querySelector<HTMLAnchorElement>(".results a")?.click();
+            }} />
         )}
+        <nav className="results">
+          {results.map(([id,name]) => (
+            <Link key={id} href={modulePath(id,base)} onClick={() => dialog.current?.close()}>
+              {name}<ChevronRight size={15}/>
+            </Link>
+          ))}
+          {!results.length && <p role="status">Sin resultados. Probá con otro nombre.</p>}
+        </nav>
       </dialog>
       <div role="status" className={toast ? "toast" : ""}>
         {toast}

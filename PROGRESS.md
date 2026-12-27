@@ -263,3 +263,5 @@ Informes del libro diario con filtros de período de hasta 60 meses, sumas y sal
 Pantalla de inicio explicita con perfiles Administrador, Propietario, Inquilino y Colaborador. Las sesiones existentes muestran solo perfiles autorizados y ofrecen cambiar de cuenta localmente. La seleccion se verifica en autenticacion, continuacion, entrada y seleccion de consorcio. Se admite el alta de consorcio para administradores de organizacion y la ruta protegida de plataforma. El dashboard filtra navegacion segun el rol real. Pruebas focalizadas 25/25, typecheck y ESLint focalizado aprobados. E2E alojado no ejecutado. Commit 914be31 subido a GitHub main. Despliegue Vercel no verificado.
 
 Rediseño público y recorridos de ingreso verificados en Chrome local. Ver ESTADO.md.
+
+Simplificación del panel y navegación. Vencimientos documentales históricos corregidos. Validaciones en ESTADO.md.
