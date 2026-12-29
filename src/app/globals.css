@@ -733,3 +733,25 @@ footer nav { display: flex; gap: 18px; font-size: 13px; }
   .workspace .mobile{padding-bottom:calc(9px + env(safe-area-inset-bottom));z-index:5}
   .workspace .mobile>*{min-height:44px;flex:1;align-content:center}
 }
+
+.workspace aside nav a, .all-modules {
+  min-height: 44px;
+}
+.all-modules {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-top: 12px;
+  padding: 10px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+.all-modules:hover { background: var(--soft); }
+.results small {
+  display: block;
+  margin: 12px 10px 3px;
+  color: var(--muted);
+  font-weight: 600;
+}
+.results a { min-height: 44px; }

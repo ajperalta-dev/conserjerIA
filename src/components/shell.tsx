@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  MoreHorizontal,
   LayoutDashboard,
   Building2,
   House,
@@ -95,6 +96,11 @@ export function Shell({
     (!allowedForRole || allowedForRole.includes(id)) &&
     (!features || !moduleFeature[id] || features.includes(moduleFeature[id]!)),
   );
+  const frequent = ["inicio", "unidades", "residentes", "expensas", "cobranzas", "servicios-y-pagos", "mantenimiento"];
+  const simplify = visibleModules.length > 10;
+  const shortcuts = visibleModules.filter(([id, name]) =>
+    !simplify || frequent.includes(id) || name === current,
+  );
   const results = searchModules(query).filter(([id]) => visibleModules.some(item => item[0] === id));
   const isDemo = base === "/vista-previa";
   function open(name: Panel) {
@@ -136,11 +142,10 @@ export function Shell({
       <aside>
         <Brand />
         <nav aria-label="Módulos">
-          {visibleModules.map(([id, name, group]) => {
+          {shortcuts.map(([id, name]) => {
             const Icon = icons[modules.findIndex((item) => item[0] === id)];
             return (
               <div key={id}>
-                {visibleModules[visibleModules.findIndex((item) => item[0] === id) - 1]?.[2] !== group && <small>{group}</small>}
                 <Link
                   title={name}
                   aria-label={name}
@@ -153,6 +158,12 @@ export function Shell({
               </div>
             );
           })}
+          {simplify && (
+            <button className="all-modules" aria-label="Todos los módulos" title="Todos los módulos"
+              onClick={() => open("Navegación")}>
+              <MoreHorizontal size={18} /><span>Todos los módulos</span>
+            </button>
+          )}
         </nav>
       </aside>
       <div className="workbody">
@@ -186,11 +197,11 @@ export function Shell({
           </>}
         </header>
         <main className="workmain">
-          <nav className="crumb" aria-label="Ruta">
+          {path !== base && <nav className="crumb" aria-label="Ruta">
             <Link href={base}>Panel</Link>
             <ChevronRight size={13} />
             {current}
-          </nav>
+          </nav>}
           {children}
         </main>
       </div>
@@ -236,19 +247,21 @@ export function Shell({
             <X />
           </button>
         </div>
-        {panel === "Buscar módulos" && (
-          <input aria-label="Nombre del módulo" autoFocus placeholder="Buscar por nombre…"
+
+          <input aria-label="Nombre del módulo" autoFocus={panel === "Buscar módulos"} placeholder="Buscar por nombre…"
             value={query} onChange={(e) => search(e.target.value)}
             onKeyDown={e => {
               if (e.key === "Enter" && !e.nativeEvent.isComposing)
                 dialog.current?.querySelector<HTMLAnchorElement>(".results a")?.click();
             }} />
-        )}
         <nav className="results">
-          {results.map(([id,name]) => (
-            <Link key={id} href={modulePath(id,base)} onClick={() => dialog.current?.close()}>
+          {results.map(([id,name,group], index) => (
+            <div key={id}>
+              {!query && results[index - 1]?.[2] !== group && <small>{group}</small>}
+            <Link aria-current={name === current ? "page" : undefined} href={modulePath(id,base)} onClick={() => dialog.current?.close()}>
               {name}<ChevronRight size={15}/>
             </Link>
+            </div>
           ))}
           {!results.length && <p role="status">Sin resultados. Probá con otro nombre.</p>}
         </nav>

@@ -89,3 +89,11 @@ Portada, acceso, recuperación, demo y legales conectados. Chrome local a 390 y 
 
 ## Navegación y panel
 Selector único en la cabecera, filtros restablecibles, vencimientos históricos y pendientes agrupados. Menú móvil de gestión y búsqueda con Enter. 13 pruebas focalizadas, TypeScript, lint y demo local en Chrome a 375 y 1366 px aprobados. Panel autenticado sin prueba alojada.
+
+## Selector de consorcio
+- Se reemplazaron los formularios por organización por una lista accesible de consorcios, con estados de carga, error y cuenta sin acceso.
+- El servidor revalida perfil, membresía y vigencia antes de cambiar el consorcio. Se conserva el acceso al calendario y el alta autorizada.
+- Build, TypeScript, ESLint focalizado y 33 pruebas aprobados. Verificación autenticada en Vercel pendiente.
+
+## Inicio administrativo
+Resumen mensual, tres tareas frecuentes y detalles desplegables. Menú reducido con catálogo completo y búsqueda. 41 pruebas, TypeScript y lint focalizado aprobados. Chrome local a 375 y 1366 px verificó navegación de demo y redirección sin sesión. Falta el recorrido autenticado.

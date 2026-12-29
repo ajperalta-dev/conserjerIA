@@ -48,7 +48,7 @@ export async function GET(request: NextRequest) {
   if (consortiumError)
     return NextResponse.redirect(new URL("/acceso?error=verificacion", request.url));
   if (!consortiums?.length)
-    return NextResponse.redirect(new URL("/cuenta", request.url));
+    return NextResponse.redirect(new URL("/seleccionar?perfil=" + profile.data, request.url));
   const selected = consortiums?.find(consortium => consortium.id === request.cookies.get("consortium")?.value) ?? (consortiums?.length === 1 ? consortiums[0] : undefined);
   if (!selected)
     return NextResponse.redirect(new URL(`/seleccionar?perfil=${profile.data}`, request.url));

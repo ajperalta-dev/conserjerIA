@@ -93,7 +93,7 @@ it("does not enter archived consortia", async () => {
   state.members = [{ consortium_id: "old", role: "TENANT" }];
   state.consortiums = [{ id: "old", archived_at: "2026-01-01" }];
   const response = await GET(new NextRequest("https://app.test/entrar?perfil=TENANT"));
-  expect(response.headers.get("location")).toBe("https://app.test/cuenta");
+  expect(response.headers.get("location")).toBe("https://app.test/seleccionar?perfil=TENANT");
 });
 
 it("lets an organization administrator continue to consortium setup", async () => {

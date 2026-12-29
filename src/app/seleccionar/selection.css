@@ -1,0 +1,75 @@
+.scope-page {
+  min-height: 100dvh;
+  background: radial-gradient(ellipse at 50% 0, var(--soft), transparent 42rem), var(--background);
+}
+.scope-header {
+  max-width: 76rem;
+  margin: auto;
+  padding: 1.4rem clamp(1rem, 4vw, 3rem);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+}
+.scope-header > a:last-child, .scope-account, .scope-profile {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  color: var(--muted);
+  font-size: .875rem;
+}
+.scope-header > a:last-child, .scope-account { min-height: 44px; }
+.scope-content { width: min(100% - 2rem, 39rem); margin: auto; padding: clamp(1.75rem, 5vw, 4rem) 0 3rem; }
+.scope-intro { margin-bottom: 1.6rem; }
+.scope-icon, .scope-option-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: .8rem;
+  background: var(--soft);
+  color: var(--ink);
+}
+.scope-intro h1 { margin: .75rem 0 .4rem; font-size: clamp(1.85rem, 6vw, 2.65rem); line-height: 1.12; letter-spacing: -.04em; }
+.scope-intro > p, .scope-message > p { color: var(--muted); }
+.scope-profile { margin-top: .8rem; }
+.scope-card {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 1rem;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  box-shadow: 0 12px 30px rgb(15 23 42 / 5%);
+}
+.scope-form fieldset { min-width: 0; }
+.scope-form legend { margin-bottom: .8rem; font-weight: 650; }
+.scope-options { display: grid; gap: .65rem; }
+.scope-option {
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  padding: .8rem;
+  border: 1px solid var(--line);
+  border-radius: .8rem;
+  overflow-wrap: anywhere;
+}
+label.scope-option { cursor: pointer; }
+.scope-option:has(input:hover), .scope-option:has(input:checked), label.scope-option:hover { border-color: var(--primary); }
+.scope-option:has(input:checked) { background: var(--soft); }
+.scope-option:focus-within { outline: 2px solid var(--primary); outline-offset: 2px; }
+.scope-option input { flex: none; margin-inline-start: auto; width: 1.125rem; height: 1.125rem; accent-color: var(--primary); }
+.scope-option strong, .scope-option small { display: block; }
+.scope-option small { color: var(--muted); margin-top: .15rem; }
+.scope-footer { display: flex; justify-content: flex-end; margin-top: 1.25rem; }
+.scope-page .primary { display: inline-flex; align-items: center; justify-content: center; gap: .55rem; min-height: 44px; }
+.scope-page button:disabled { opacity: .65; cursor: wait; }
+.scope-message h2 { font-size: 1.15rem; margin-bottom: .4rem; }
+.scope-message .primary, .scope-create, .scope-account { margin-top: 1rem; }
+.scope-create summary { cursor: pointer; }
+.scope-create summary svg { display: inline; vertical-align: middle; margin-inline: .2rem .35rem; }
+.scope-create form { margin-top: 1rem; }
+.scope-alert { padding: .75rem 1rem; margin-bottom: 1rem; background: var(--surface); border: 1px solid var(--line); border-inline-start: 4px solid var(--warning); border-radius: .65rem; }
+@media (max-width: 480px) {
+  .scope-footer .primary { width: 100%; }
+}

@@ -44,29 +44,42 @@ export async function saveAccount(_: string, form: FormData) {
   return error ? "No se pudo guardar el perfil." : "Perfil actualizado.";
 }
 export async function selectScope(form: FormData) {
-  const id = z.uuid().parse(form.get("consortium"));
+  const id = z.uuid().safeParse(form.get("consortium"));
   const profileValue = form.get("portal_profile");
   const profile = profileValue
     ? portalProfileSchema.safeParse(profileValue)
     : null;
   if (profile && !profile.success) redirect("/acceso?error=perfil");
+  const calendar = form.get("community_calendar") === "1";
+  const selectionError = (error: "seleccion" | "consulta") => {
+    const params = new URLSearchParams({ error });
+    if (profile?.success) params.set("perfil", profile.data);
+    if (calendar) params.set("calendario", "1");
+    redirect("/seleccionar?" + params.toString());
+  };
   const client = await serverClient();
   const {
     data: { user },
   } = await client.auth.getUser();
   if (!user) redirect("/acceso");
+  if (!id.success) return selectionError("seleccion");
   let membershipQuery = client
     .from("consortium_members")
     .select("organization_id,consortium_id,role")
-    .eq("consortium_id", id)
+    .eq("consortium_id", id.data)
     .eq("user_id", user.id);
   if (profile?.success)
     membershipQuery = membershipQuery.in("role", portalProfileRoles[profile.data]);
-  const { data, error } = await membershipQuery.single();
-  if (error || !data) {
-    if (profile?.success) redirect("/acceso?error=perfil");
-    throw new Error("Consorcio sin autorización");
-  }
+  const { data, error } = await membershipQuery.maybeSingle();
+  if (error) return selectionError("consulta");
+  if (!data) return selectionError("seleccion");
+  const consortium = await client.from("consortiums").select("id")
+    .eq("id", data.consortium_id)
+    .eq("organization_id", data.organization_id)
+    .is("archived_at", null)
+    .maybeSingle();
+  if (consortium.error) return selectionError("consulta");
+  if (!consortium.data) return selectionError("seleccion");
   const jar = await cookies();
   jar.set("consortium", data.consortium_id, {
     httpOnly: true,
@@ -75,7 +88,7 @@ export async function selectScope(form: FormData) {
     path: "/",
   });
   redirect(
-    form.get("community_calendar") === "1"
+    calendar
       ? "/dashboard/comunidad/calendario"
       : "/dashboard",
   );

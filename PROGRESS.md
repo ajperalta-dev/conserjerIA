@@ -265,3 +265,6 @@ Pantalla de inicio explicita con perfiles Administrador, Propietario, Inquilino 
 Rediseño público y recorridos de ingreso verificados en Chrome local. Ver ESTADO.md.
 
 Simplificación del panel y navegación. Vencimientos documentales históricos corregidos. Validaciones en ESTADO.md.
+
+Selector de consorcio rediseñado con navegación por perfil y validación de membresía y vigencia. Evidencia en ESTADO.md.
+Inicio administrativo y menú simplificados. Validaciones en ESTADO.md.

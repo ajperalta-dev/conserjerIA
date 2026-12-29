@@ -181,7 +181,19 @@ export async function Dashboard({ filters }: { filters: Filter }) {
     .slice(0, 30);
   return (
     <>
-      <h1>Dashboard administrativo</h1>
+      <div className="overview-title">
+        <h1>Resumen del mes</h1>
+        <time dateTime={period}>{new Intl.DateTimeFormat("es-AR", {
+          month: "long", year: "numeric", timeZone: "UTC",
+        }).format(new Date(start))}</time>
+      </div>
+      {isAdmin && <nav className="daily-actions" aria-label="Tareas frecuentes">
+        <Link className="primary" href="/dashboard/expensas">Gestionar expensas</Link>
+        <Link className="outline" href="/dashboard/cobranzas">Revisar cobranzas</Link>
+        <Link className="outline" href="/dashboard/servicios-y-pagos">Ver facturas</Link>
+      </nav>}
+      <details className="overview-filters" open={Boolean(historical || category || activity)}>
+        <summary>Período y filtros</summary>
       <form method="get" className="property-section property-fields dashboard-filters" key={[period,category,activity].join("/")}>
           <label>
             Período
@@ -216,7 +228,37 @@ export async function Dashboard({ filters }: { filters: Filter }) {
             {(historical || category || activity) && <Link href="/dashboard">Restablecer</Link>}
           </div>
       </form>
+      </details>
       <div className="dashboard-grid">
+        <FinancialKpis period={period} />
+      </div>
+      <div className="dashboard-grid overview-today">
+        <section className="property-section dashboard-kpi">
+          <h2>{dueTitle}</h2>
+        {expiry.length ? (
+          <ul>
+            {expiry.map((doc) => (
+              <li key={doc.id}>
+                <Link href={bookPath + "/" + doc.id}>
+                  {doc.title} · {doc.expires_on?.split("-").reverse().join("/")}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p>Sin vencimientos documentales para estos filtros.</p>
+        )}
+        </section>
+        <OperationsSummary />
+        <CommunitySummary />
+      </div>
+      <details className="property-section overview-detail">
+        <summary>Servicios y cuentas por pagar</summary>
+        <div className="dashboard-grid"><PayableKpis period={period} /></div>
+      </details>
+      <details className="property-section overview-detail">
+        <summary>Consorcios, unidades y ocupación</summary>
+        <div className="dashboard-grid">
         {kpi(
           "Consorcios administrados",
           String(consortia.data.length),
@@ -234,39 +276,10 @@ export async function Dashboard({ filters }: { filters: Filter }) {
             ? "Sobre unidades hoy activas · corte " + cutoff
             : "Disponible para administración",
         )}
-        {kpi(
-          dueTitle,
-          String(expiry.length),
-          historical ? "Documentos con vencimiento en el período" : "Desde hoy hasta fin de mes",
-        )}
-        <FinancialKpis period={period} />
-        <PayableKpis period={period} />
-        <OperationsSummary />
-        <CommunitySummary />
-
-      </div>
-      <section className="property-section">
-        <h2>{dueTitle}</h2>
-        {expiry.length ? (
-          <ul>
-            {expiry.map((doc) => (
-              <li key={doc.id}>
-                <Link href={bookPath + "/" + doc.id}>
-                  {doc.title} · {doc.expires_on?.split("-").reverse().join("/")}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p>Sin vencimientos documentales para estos filtros.</p>
-        )}
-      </section>
-      <details className="property-section">
-        <summary>Indicadores pendientes</summary>
-        <p className="muted">Todavía no se muestran los ingresos mensuales, el saldo conciliado, el fondo de reserva ni los gráficos financieros en este panel.</p>
+        </div>
       </details>
-      <section className="property-section">
-        <h2>Actividad reciente</h2>
+      <details className="property-section overview-detail" open={Boolean(activity)}>
+        <summary>Actividad reciente</summary>
         {recent.length ? (
           <div className="property-table">
             <table>
@@ -295,7 +308,7 @@ export async function Dashboard({ filters }: { filters: Filter }) {
         ) : (
           <p>Sin actividad visible para estos filtros.</p>
         )}
-      </section>
+      </details>
     </>
   );
 }

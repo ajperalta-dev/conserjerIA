@@ -21,17 +21,13 @@ test("dashboard real y expediente piloto sin archivos inventados", async ({
 }) => {
   await login(page, "ADMIN");
   await expect(
-    page.getByRole("heading", { name: "Dashboard administrativo" }),
+    page.getByRole("heading", { name: "Resumen del mes" }),
   ).toBeVisible();
-  await expect(
-    page.getByRole("heading", { name: "Tasa de ocupación" }),
-  ).toBeVisible();
-  await page
-    .getByText("Indicadores pendientes", { exact: true })
-    .click();
-  await expect(
-    page.getByText(/Todavía no se muestran los ingresos mensuales/).first(),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Expensas cobradas" })).toBeVisible();
+  const occupancy = page.getByRole("heading", { name: "Tasa de ocupación" });
+  await expect(occupancy).toBeHidden();
+  await page.getByText("Consorcios, unidades y ocupación", { exact: true }).click();
+  await expect(occupancy).toBeVisible();
   await page.goto("/dashboard/libro");
   await expect(
     page.getByRole("heading", { name: "Libro Digital del Edificio" }),
